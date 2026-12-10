@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monigotes · juego de mesa</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Monigotes, el juego de mesa en el que pactas con tus amigos, les juras lealtad eterna y, cuando el dado te da la razón, te quedas con todo. Negocia, traiciona y pelea por los fragmentos.">
+<meta name="theme-color" content="#fbf4e8">
+<link rel="canonical" href="https://monigotes.vercel.app/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Monigotes · el juego de mesa para traicionar a tus amigos">
+<meta property="og:description" content="Monigotes, el juego de mesa en el que pactas con tus amigos, les juras lealtad eterna y, cuando el dado te da la razón, te quedas con todo. Negocia, traiciona y pelea por los fragmentos.">
+<meta property="og:image" content="https://monigotes.vercel.app/img/portada.jpg">
+<meta property="og:url" content="https://monigotes.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fuentes/oswald-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Oswald";font-style:normal;font-weight:500;font-display:swap;src:url(fuentes/oswald-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(fuentes/oswald-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:700;font-display:swap;src:url(fuentes/oswald-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fuentes/fira-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fuentes/fira-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fuentes/fira-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fuentes/fira-sans-latin-700-normal.woff2) format("woff2")}
+
+/* VOICE occasion: a party game's shop window, cheeky, written like friends trash-talking at the table
+   IDEA the cards themselves: cream card faces in gold frames, each deck in the colour of its back (blue abilities, green missions, purple pile, red fragments)
+   PICTURE the box cover in a gold card frame beside the buy box; lower down the real board in 3D with toon monigotes you can move
+   COLOUR cream ground, gold frames and buttons, deck colours as section bands, purple only as ink
+   TYPE Oswald 600 (card titles) + Fira Sans (card text)
+   LAYOUT laptop: cover left, name, pitch and reservation right; phone: name, reservation, cover. Bands alternate cream and deck colours */
+:root{color-scheme:light;--cre:#fbf4e8;--papel:#fffaf1;--cre2:#f3e6cf;--ink:#2c0c42;--ink2:#5b4470;--oro:#f6b028;--oro2:#ffd35c;--oroc:#fdebbd;--azul:#083878;--verde:#005040;--rojo:#780c18;--mor:#4c205c;--rosa:#d8314f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--cre);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(48px,7vw,88px);text-transform:uppercase;color:var(--ink)}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h2+p{margin-top:12px}
+p{margin:0 0 .8em;max-width:62ch}
+a{color:inherit}
+.band{padding:clamp(44px,6vw,92px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:3px solid var(--ink);background:var(--oro);color:var(--ink);font:600 18px Oswald,sans-serif;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s}
+.btn:hover{background:var(--oro2)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font:500 15px "Fira Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--oro2)}
+.marco{background:var(--papel);border:2px solid var(--oro);border-radius:18px;box-shadow:0 0 0 4px var(--papel),0 0 0 5px rgba(246,176,40,.55),0 18px 36px -22px rgba(44,12,66,.45)}
+/* en la mesa */
+.rojo{background:var(--rojo);color:#fff1ec}
+.rojo h2{color:var(--oro2)}
+.rojo .intro{color:#ffd9d0;max-width:62ch}
+.resenas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 0}
+.resena{background:var(--papel);color:var(--ink);border-radius:16px;padding:18px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;align-items:start;margin:0}
+.resena img{grid-row:span 3;width:52px;border-radius:7px;transform:rotate(-4deg);box-shadow:0 4px 10px -4px rgba(44,12,66,.5)}
+.resena .est{color:var(--oro);letter-spacing:2px;font-size:15px}
+.resena blockquote{margin:0;font-weight:500;font-size:16px;line-height:1.4}
+.resena figcaption{font:600 14px Oswald,sans-serif;text-transform:uppercase;color:var(--ink2)}
+.nota{font-size:14px;color:#ffd9d0;margin-top:14px}
+.cuenta{color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:48px;padding:clamp(20px,3vw,32px)}
+.cuenta h3{font-size:clamp(26px,3vw,34px);margin-bottom:8px;color:var(--ink)}
+.cuenta form{display:grid;gap:10px}
+.cuenta textarea,.cuenta input[type=text]{width:100%;font:16px "Fira Sans",sans-serif;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.cuenta textarea{min-height:120px;resize:vertical}
+.cuenta .btn{justify-self:start}
+@media(max-width:860px){.resenas{overflow-x:auto;scroll-snap-type:x mandatory;margin-right:calc(-1*max(5vw,16px));padding-right:max(5vw,16px);grid-template-columns:repeat(3,minmax(270px,1fr))}.resena{scroll-snap-align:start}.cuenta{grid-template-columns:1fr}}
+/* ficha rápida, vídeo y muro */
+.rapida{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:-6px 0 20px}
+.rapida li{display:inline-flex;align-items:center;gap:6px;background:var(--papel);border:1.5px solid var(--cre2);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--ink2)}
+.rapida li b{color:var(--ink);font-weight:600}
+.rapida li.lema2{background:var(--ink);border-color:var(--ink);color:var(--oro2);font-weight:500}
+.video{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--ink);margin:0 0 12px;box-shadow:0 0 0 3px var(--oro)}
+.video video,.video>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.video>img{filter:blur(2px) brightness(.55);transform:scale(1.05)}
+.video .tapa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:16px}
+.video .tapa .play{width:68px;height:68px;border-radius:50%;background:var(--oro);display:grid;place-items:center;box-shadow:0 0 0 6px rgba(246,176,40,.3)}
+.video .tapa .play::after{content:"";border-left:22px solid var(--ink);border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}
+.video .tapa b{font:600 clamp(20px,2.4vw,28px) Oswald,sans-serif}
+.video .tapa small{font-size:13px;background:rgba(0,0,0,.35);padding:3px 10px;border-radius:999px}
+.muro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 40px}
+.traicion{background:#fff1ec;color:var(--ink);border-radius:4px 16px 16px 16px;padding:16px 18px;margin:0;position:relative}
+.traicion blockquote{margin:0;font-size:16px;line-height:1.45}
+.traicion figcaption{margin-top:8px;font:600 14px Oswald,sans-serif;text-transform:uppercase;color:var(--rojo)}
+@media(max-width:860px){.muro{grid-template-columns:1fr}}
+/* nav */
+nav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--cre) 94%,transparent);backdrop-filter:blur(8px);border-bottom:3px solid var(--oro)}
+nav .in{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px)}
+.logo{font:700 27px Oswald,sans-serif;color:var(--ink);text-decoration:none;text-transform:uppercase;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;background:var(--oro);transform:rotate(45deg);border:2px solid var(--ink)}
+.menu{display:flex;gap:2px 20px}
+.menu a{text-decoration:none;font-weight:500;padding:10px 0;border-bottom:3px solid transparent}
+.menu a:hover,.menu a.on{border-color:var(--oro)}
+nav .btn{min-height:42px;font-size:16px;padding:0 16px}
+@media(max-width:860px){.menu{display:none}}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(28px,4vw,64px);align-items:center}
+.pic{max-width:520px;width:100%;justify-self:center;padding:10px}
+.portada{border-radius:16px;box-shadow:0 0 0 4px var(--oro),0 0 0 10px var(--papel),0 0 0 12px var(--oro),0 22px 30px -12px rgba(44,12,66,.35);transform:rotate(-2deg)}
+.lema{font:500 clamp(18px,1.9vw,22px)/1.4 "Fira Sans",sans-serif;margin:16px 0 22px;color:var(--ink2)}
+.lema b{color:var(--ink)}
+.compra{padding:22px}
+.compra .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.compra h3{font-size:26px}
+.agotado{background:var(--rosa);color:#fff;font:600 15px Oswald,sans-serif;text-transform:uppercase;padding:6px 12px;border-radius:8px;transform:rotate(2deg);white-space:nowrap}
+.compra>p{margin:.2em 0 .9em}
+form.reserva{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+form.reserva input[type=email]{font:16px "Fira Sans",sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);width:100%}
+.ok{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;color:var(--ink2);cursor:pointer}
+.ok input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ink)}
+.msg{grid-column:1/-1;font-weight:500;margin:0;font-size:15px}
+.msg:empty{display:none}
+.msg.bien{color:#0b6b46}.msg.mal{color:#b3203c}
+.caja{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0;padding:14px 0 0;border-top:2px dashed var(--cre2);list-style:none}
+.caja li{display:flex;flex-direction:column;line-height:1.2;font-size:14px;color:var(--ink2)}
+.caja b{font:600 24px Oswald,sans-serif;color:var(--ink)}
+.sr{position:absolute;left:-9999px}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:16px}.hero .pic{order:4;max-width:min(400px,86%);margin:14px auto 0}.hero .txt{display:contents}.hero h1{order:1}.lema{order:2;margin:0}.rapida{order:2;margin:0}.compra{order:3}}
+@media(max-width:520px){form.reserva{grid-template-columns:1fr}.compra{padding:18px}}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--cre);transform:translateY(110%);transition:transform .25s}
+.barra.ver{transform:none}
+.barra span{font-weight:500;font-size:15px}
+.barra .btn{min-height:44px;font-size:16px;box-shadow:none;border-color:var(--oro)}
+@media(min-width:861px){.barra{display:none}}
+/* pilares */
+.pilares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin-top:30px}
+.pilar{padding:18px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start;border-radius:18px;color:#fff}
+.pilar img{border-radius:10px;transform:rotate(-3deg);box-shadow:0 0 0 3px var(--oro)}
+.pilar h3{font-size:30px;text-transform:uppercase;margin-bottom:6px;color:var(--oro2)}
+.pilar p{font-size:16px;margin:0}
+.p1{background:var(--verde)}.p2{background:var(--rojo)}.p3{background:var(--azul)}
+@media(max-width:960px){.pilares{grid-template-columns:1fr}.pilar{grid-template-columns:96px minmax(0,1fr)}}
+.cita{font:600 clamp(24px,3vw,34px)/1.15 Oswald,sans-serif;margin:34px 0 0;max-width:30ch}
+/* tablero */
+.verde{background:var(--cre);color:var(--ink);border-top:1px solid var(--cre2)}
+.verde h2{color:var(--ink)}
+.tab3d{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:22px}
+.lienzo{position:relative;aspect-ratio:1/0.8;border-radius:20px;background:radial-gradient(120% 90% at 50% 30%,#fffaf1,#efe0c4);box-shadow:inset 0 0 0 2px var(--cre2);overflow:hidden;touch-action:pan-y;cursor:grab}
+.lienzo:active{cursor:grabbing}
+.lienzo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lienzo .plano{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
+.ayuda{position:absolute;right:12px;bottom:12px;pointer-events:none;background:rgba(44,12,66,.82);color:#fbf4e8;font-size:13px;padding:6px 10px;border-radius:999px}
+.vistas{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(44,12,66,.86);z-index:2}
+.vistas button{min-height:34px;min-width:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#fbf4e8;font:500 13px "Fira Sans",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.vistas button:hover{background:rgba(255,255,255,.12)}
+.vistas button[aria-pressed=true]{background:var(--oro);color:var(--ink)}
+.vistas .sep{width:1px;background:rgba(255,255,255,.2);margin:6px 2px}
+.vistas svg{width:16px;height:16px}
+.tipos-t{font:600 13px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:18px 0 8px;padding-top:14px;border-top:1px dashed rgba(246,176,40,.6)}
+.ficha{color:var(--ink);padding:20px;position:sticky;top:96px}
+.ficha h4{font:600 14px Oswald,sans-serif;text-transform:uppercase;margin:0 0 8px;color:var(--ink2)}
+.jug{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.jug .chip{min-height:34px;gap:6px;padding:0 11px 0 6px;background:rgba(44,12,66,.82);border:2px solid transparent;color:#fff;font-size:14px}
+.jug .chip[aria-pressed=true]{background:var(--papel);border-color:var(--oro);color:var(--ink)}
+.jug .chip i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+@media(max-width:520px){.jug{top:8px;left:8px;right:8px;gap:4px}.jug .chip{padding:0 8px 0 5px;font-size:12.5px;min-height:30px}.vistas{left:8px;bottom:8px}.vistas .txt{display:none}.ayuda{display:none}.lienzo{aspect-ratio:1/1}}
+.cas h3{font-size:34px;text-transform:uppercase;margin-bottom:6px}
+.cas .regla{font-size:17px;font-weight:500}
+.cas .puteo{background:var(--oroc);border-radius:12px;padding:12px 14px;margin:0}
+.cas .puteo b{font-family:Oswald,sans-serif;font-weight:600;text-transform:uppercase;color:var(--rojo)}
+.tipos{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tipos button{min-height:36px;padding:0 10px;border-radius:8px;border:2px solid var(--cre2);background:#fff;color:var(--ink);font:500 14px "Fira Sans",sans-serif;cursor:pointer}
+.tipos button[aria-pressed=true]{border-color:var(--ink);background:var(--oroc)}
+@media(max-width:960px){.tab3d{grid-template-columns:1fr}.ficha{position:static}.lienzo{aspect-ratio:1/1}}
+/* cartas */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 10px}
+.tabs button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:3px solid var(--c);background:transparent;color:var(--c);font:600 18px Oswald,sans-serif;text-transform:uppercase;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--c);color:#fff}
+.tabs small{font:500 14px "Fira Sans",sans-serif;opacity:.85}
+.intro{font-size:17px;color:var(--ink2)}
+.carril{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 4px 22px;scrollbar-color:var(--oro) transparent}
+.carta{flex:0 0 clamp(188px,21vw,240px);scroll-snap-align:start;background:none;border:0;padding:0;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.carta img{border-radius:12px;box-shadow:0 0 0 3px var(--c),0 10px 18px -8px rgba(44,12,66,.35);transition:transform .2s}
+.carta:hover img{transform:translateY(-6px) rotate(-1.5deg)}
+.carta h3{font-size:20px;margin:14px 0 4px;text-transform:uppercase}
+.carta p{font-size:15px;line-height:1.4;margin:0;color:var(--ink2)}
+.carta .x{font:600 14px Oswald,sans-serif;background:var(--oro);color:var(--ink);padding:1px 8px;border-radius:6px;margin-left:6px;vertical-align:3px}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pie span{font-size:14px;color:var(--ink2)}
+.flechas{display:flex;gap:10px}
+.flechas button{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:var(--oro);font:700 22px Oswald,sans-serif;color:var(--ink);cursor:pointer}
+dialog{border:0;border-radius:22px;padding:0;background:var(--papel);color:var(--ink);max-width:min(880px,94vw);width:100%;box-shadow:0 0 0 4px var(--oro)}
+dialog::backdrop{background:rgba(30,8,44,.78)}
+.dlg{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;padding:26px}
+.dlg img{border-radius:12px;box-shadow:0 0 0 3px var(--c,var(--oro))}
+.dlg .mazo{display:inline-block;font:600 14px Oswald,sans-serif;text-transform:uppercase;color:#fff;background:var(--c,var(--ink));padding:3px 10px;border-radius:6px;margin-bottom:10px}
+.dlg h3{font-size:38px;text-transform:uppercase;margin-bottom:10px}
+.dlg .regla{font-size:17px}
+.dlg .puteo{background:var(--oroc);border-radius:12px;padding:12px 14px}
+.dlg .puteo b{font-family:Oswald,sans-serif;text-transform:uppercase;color:var(--rojo)}
+.dlg nav{position:static;background:none;border:0;backdrop-filter:none;display:flex;gap:10px;margin-top:18px}
+.dlg nav button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:500 15px "Fira Sans",sans-serif;cursor:pointer}
+.cerrar{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:var(--oro);font:700 20px Oswald,sans-serif;cursor:pointer;color:var(--ink)}
+@media(max-width:660px){.dlg{grid-template-columns:1fr;padding:20px}.dlg img{max-width:220px;margin:0 auto}.dlg h3{font-size:30px;padding-right:40px}}
+/* como se juega */
+.azul{background:var(--azul);color:#eef4ff}
+.azul h2{color:var(--oro2)}
+.pasos{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:28px;align-items:start}
+.pasos ol{list-style:none;margin:0;padding:0;counter-reset:p;display:grid;gap:20px}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px}
+.pasos li::before{content:counter(p);width:52px;height:52px;border-radius:50%;background:var(--oro);color:var(--ink);display:grid;place-items:center;font:700 26px Oswald,sans-serif}
+.pasos h3{font-size:24px;color:var(--oro2);margin:6px 0 4px}
+.pasos p{margin:0}
+.prov{font-size:14px;opacity:.85;margin-top:18px}
+@media(max-width:860px){.pasos{grid-template-columns:1fr}}
+/* test */
+.test{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.preg{margin:0 0 18px;border:0;padding:0}
+.preg legend{font:600 21px Oswald,sans-serif;margin-bottom:8px;padding:0}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops button{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:500 15px "Fira Sans",sans-serif;cursor:pointer;text-align:left}
+.ops button[aria-pressed=true]{background:var(--ink);color:var(--oro2)}
+.res{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center;background:var(--mor);color:#fff;border-radius:18px;padding:18px;box-shadow:0 0 0 4px var(--oro)}
+.res img{border-radius:10px}
+.res h3{color:var(--oro2);font-size:30px;text-transform:uppercase}
+.res p{font-size:15px;margin:.4em 0}
+.res .btn{min-height:44px;font-size:15px;margin-top:6px}
+@media(max-width:860px){.test{grid-template-columns:1fr}}
+@media(max-width:420px){.res{grid-template-columns:96px minmax(0,1fr)}}
+/* cierre */
+.cierre{background:var(--oro)}
+.cierre .in{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.cierre h2{max-width:22ch}
+.cierre .btn{background:var(--ink);color:var(--oro2);box-shadow:0 4px 0 #120420}
+footer{background:var(--ink);color:#e9dcf3;padding:30px max(5vw,16px) calc(30px + env(safe-area-inset-bottom,0px));font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center}
+footer .logo{color:var(--oro2);font-size:22px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--oro2)}
+@media(max-width:860px){footer{padding-bottom:90px}}
+</style>
+</head>
+<body>
+<nav aria-label="Principal"><div class="in">
+  <a class="logo" href="#inicio"><i></i>Monigotes</a>
+  <div class="menu" id="menu">
+    <a href="#por-que">El juego</a>
+    <a href="#tablero">Tablero</a>
+    <a href="#cartas">Cartas</a>
+    <a href="#como-se-juega">Cómo se juega</a>
+    <a href="#en-la-mesa">En la mesa</a>
+    <a href="#test">Test</a>
+  </div>
+  <a class="btn" href="#reservar">Reservar</a>
+</div></nav>
+
+<header id="inicio" class="band"><div class="in hero">
+  <div class="pic"><img class="portada" src="img/portada.webp" width="900" height="900" alt="Portada de la caja de Monigotes: varios monigotes con capas, espadas y bastones de caramelo sobre el tablero, con el lema «Negocia, traiciona y pelea por ganar el mayor número de fragmentos»."></div>
+  <div class="txt">
+    <h1>Monigotes</h1>
+    <p class="lema">El juego de mesa en el que pactas con tus amigos, les juras lealtad eterna y, cuando el dado te da la razón, te quedas con todo. <b>Negocia, traiciona y pelea por los fragmentos.</b></p>
+    <ul class="rapida" id="rapida" aria-label="Ficha rápida"></ul>
+    <div class="compra marco" id="reservar">
+      <div class="top"><h3>Primera edición</h3><span class="agotado">Agotado</span></div>
+      <p>La primera tirada ya está en imprenta y no quedan unidades libres. Deja tu correo y te avisamos los primeros cuando abramos la siguiente.</p>
+      <form class="reserva" id="f-reserva" novalidate>
+        <label class="sr" for="r-email">Tu correo</label>
+        <input id="r-hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <input id="r-email" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" required>
+        <button class="btn" type="submit">Reservar el mío</button>
+        <label class="ok"><input id="r-ok" type="checkbox" required> Acepto que me escribáis para avisarme de la reserva y de novedades de Monigotes. Nada de spam, lo prometemos (y aquí sí cumplimos).</label>
+        <p class="msg" id="r-msg" role="status" aria-live="polite"></p>
+      </form>
+      <ul class="caja" aria-label="Qué trae la caja">
+        <li><b>42 × 59 cm</b>tablero desplegable</li>
+        <li><b>54</b>cartas de la pila</li>
+        <li><b>24</b>habilidades</li>
+        <li><b>16</b>misiones</li>
+        <li><b>16</b>fragmentos</li>
+        <li><b>8</b>cartas de ayuda</li>
+      </ul>
+    </div>
+  </div>
+</div></header>
+
+<section id="por-que" class="band" style="background:var(--papel)"><div class="in">
+  <h2>Aquí nadie gana siendo buena persona</h2>
+  <div class="pilares">
+    <div class="pilar p1"><img src="img/mis_11_comercial_en_practicas.webp" width="440" height="652" alt="Carta de misión Comercial en prácticas"><div><h3>Negocia</h3><p>En las casillas de negociación robáis cartas y os las repartís como queráis. Se promete, se jura, se da la mano. Luego el dado decide si alguien cumple.</p></div></div>
+    <div class="pilar p2"><img src="img/mis_15_espabila_socio.webp" width="440" height="652" alt="Carta de misión Espabila, socio"><div><h3>Traiciona</h3><p>Hay misiones que te pagan por fallarle a tu colega: prometer un fragmento y no darlo, cruzar el puente y dejarle tirado. Aquí traicionar es estrategia.</p></div></div>
+    <div class="pilar p3"><img src="img/pri_02_pacto_de_caballeros.webp" width="440" height="652" alt="Carta Pacto de caballeros"><div><h3>Pelea</h3><p>Las reliquias se ganan a dados y a cartas. Todos pueden meter mano en tu batalla: a favor, en contra o según les convenga ese minuto.</p></div></div>
+  </div>
+  <p class="cita">Entras con amigos. Sales con cuentas pendientes.</p>
+</div></section>
+
+<section id="tablero" class="band verde"><div class="in">
+  <h2>El tablero, de cerca</h2>
+  <p>Elige un monigote y toca una casilla para moverlo. Toca cualquier casilla para saber qué hace.</p>
+  <div class="tab3d">
+    <div>
+      <div class="lienzo" id="lienzo" role="application" aria-label="Tablero de Monigotes en 3D: elige un monigote y toca una casilla para moverlo">
+        <img class="plano" id="plano" src="img/tablero.webp" width="1254" height="1254" alt="Tablero de Monigotes visto desde arriba" hidden>
+        <div class="jug" id="jug" aria-label="Elige monigote"></div>
+        <div class="ayuda" id="aviso">Cargando 3D…</div>
+        <div class="vistas" role="toolbar" aria-label="Vista del tablero">
+          <button type="button" id="v3d" aria-pressed="true">3D</button>
+          <button type="button" id="vtop" aria-pressed="false">Arriba</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" id="vgir" aria-label="Girar el tablero" title="Girar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span class="txt">Girar</span></button>
+          <button type="button" id="vres" aria-label="Recolocar los monigotes" title="Recolocar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/></svg><span class="txt">Recolocar</span></button>
+        </div>
+      </div>
+    </div>
+    <aside class="ficha marco">
+      <div class="cas" aria-live="polite">
+        <h3 id="c-nom">Negociación</h3>
+        <p class="regla" id="c-reg"></p>
+        <p class="puteo" id="c-put"></p>
+      </div>
+      <p class="tipos-t">Encuéntralas en el tablero</p>
+      <div class="tipos" id="tipos" aria-label="Busca las casillas por tipo"></div>
+    </aside>
+  </div>
+</div></section>
+
+<section id="cartas" class="band" style="background:var(--papel)"><div class="in">
+  <h2>Las cartas, y cómo putear con ellas</h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="intro" id="intro"></p>
+  <div class="carril" id="carril" tabindex="0" aria-label="Cartas"></div>
+  <div class="pie"><span>Toca una carta para verla en grande.</span><div class="flechas"><button type="button" id="ant" aria-label="Cartas anteriores">‹</button><button type="button" id="sig" aria-label="Cartas siguientes">›</button></div></div>
+</div></section>
+
+<section id="como-se-juega" class="band azul"><div class="in">
+  <h2>Cómo se juega</h2>
+  <div class="pasos">
+    <ol>
+      <li><div><h3>Reparte y prepara la traición</h3><p>Cada jugador recibe su habilidad, que le rompe una regla a su favor, y sus misiones secretas. Coloca tus monigotes en el tablero.</p></div></li>
+      <li><div><h3>Muévete y cae donde duela</h3><p>Hielo, arenas movedizas, túneles, puente, teletransportes, cofres, caramelos, ganchos... Cada casilla cambia la partida, y casi todas sirven para fastidiar a alguien.</p></div></li>
+      <li><div><h3>Pelea por las reliquias</h3><p>Entrar en una reliquia es combate obligatorio. Se tiran dados y todos pueden jugar cartas de ±1 a ±4 a favor o en contra. Quien gana conquista la reliquia y roba 2 fragmentos.</p></div></li>
+      <li><div><h3>Negocia (y miente)</h3><p>Dos monigotes en una casilla de negociación pactan el reparto de las cartas. Quien gana el dado decide si el pacto se cumple. Suerte con eso.</p></div></li>
+      <li><div><h3>Acumula fragmentos</h3><p>Reliquias, negociaciones, misiones, cuatro piedras preciosas... Ojo con el fragmento maldito, que resta. Al final gana quien tenga más fragmentos.</p></div></li>
+    </ol>
+    <div>
+      <div class="video" id="video-tuto"></div>
+      <p class="prov">Resumen provisional: lo completaremos con el libro de instrucciones.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="en-la-mesa" class="band rojo"><div class="in">
+  <h2>Así acaban las partidas</h2>
+  <p class="intro">Amistades a prueba, pactos que duran un turno y gente gritando «¡pero si me lo prometiste!».</p>
+  <div id="muro-w" hidden>
+    <h2 style="font-size:clamp(28px,3.4vw,40px)">El muro de las traiciones</h2>
+    <p class="intro">Historias reales que nos habéis mandado. Ninguna amistad salió ilesa.</p>
+    <div class="muro" id="muro"></div>
+  </div>
+  <h2 style="font-size:clamp(28px,3.4vw,40px)">Reseñas de quien mejor lo conoce</h2>
+  <p class="intro">Los propios monigotes. Las de jugadores de carne y hueso llegarán con las primeras partidas.</p>
+  <div class="resenas" id="resenas"></div>
+  <div class="cuenta marco">
+    <div>
+      <h3>Cuéntanos tu peor traición</h3>
+      <p>¿Has jugado al prototipo o te la han liado en cualquier otro juego? Las mejores historias saldrán en la web y en redes (con tu apodo, nunca con tu correo).</p>
+    </div>
+    <form id="f-traicion" novalidate>
+      <label class="sr" for="t-apodo">Tu apodo</label>
+      <input type="text" id="t-apodo" maxlength="40" placeholder="Tu apodo (opcional)" autocomplete="nickname">
+      <label class="sr" for="t-texto">Tu historia</label>
+      <textarea id="t-texto" maxlength="500" placeholder="Me juró que íbamos a medias con la reliquia y…"></textarea>
+      <label class="ok"><input type="checkbox" id="t-ok"> Podéis publicar mi historia en la web y en las redes de Monigotes.</label>
+      <button class="btn" type="submit">Enviar mi traición</button>
+      <p class="msg" id="t-msg" aria-live="polite"></p>
+    </form>
+  </div>
+</div></section>
+
+<section id="test" class="band"><div class="in test">
+  <div>
+    <h2>¿Qué clase de traidor eres?</h2>
+    <p>Tres preguntas, cero mentiras (por una vez). Te decimos qué habilidad te pega.</p>
+    <div id="preguntas"></div>
+  </div>
+  <div class="res" id="res" aria-live="polite"></div>
+</div></section>
+
+<section class="band cierre"><div class="in">
+  <h2>Tus amigos todavía confían en ti. Aprovecha.</h2>
+  <a class="btn" href="#reservar">Reservar Monigotes</a>
+</div></section>
+
+<footer><div class="in">
+  <a class="logo" href="#inicio">Monigotes</a>
+  <a href="#por-que">El juego</a><a href="#tablero">Tablero</a><a href="#cartas">Cartas</a><a href="#como-se-juega">Cómo se juega</a><a href="#reservar">Reservar</a>
+  <span>© 2026 Monigotes</span>
+</div></footer>
+
+<div class="barra" id="barra" aria-hidden="true"><span>Agotado · reserva el tuyo</span><a class="btn" href="#reservar" tabindex="-1">Reservar</a></div>
+
+<dialog id="dlg"><button class="cerrar" type="button" id="dlg-x" aria-label="Cerrar">✕</button><div class="dlg"><img id="d-img" alt=""><div><span class="mazo" id="d-mazo"></span><h3 id="d-nom"></h3><p class="regla" id="d-reg"></p><p class="puteo" id="d-put"></p><nav aria-label="Otras cartas"><button type="button" id="d-ant">‹ Anterior</button><button type="button" id="d-sig">Siguiente ›</button></nav></div></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- datos ---------- */
+const HEX="0,0,270.5,124;0,1,414.5,124.5;0,2,554.5,124;0,3,696,124;0,4,837,125;0,5,980.5,125.5;1,0,198,253;1,1,341.5,252;1,2,483.4,252.8;1,3,625.9,252.8;1,4,768.4,252.8;1,5,910,252.5;1,6,1054,255;2,0,271.5,383;2,1,415,386.5;2,2,556,386.5;2,3,698.1,385;2,4,840.1,385;2,5,982,383.5;3,0,198.5,512;3,1,343.5,511;3,2,486,511.5;3,3,628.5,512.5;3,4,769.8,512;3,5,912.1,512;3,6,1053.5,512;4,0,126,639;4,1,272,639.5;4,2,413,643;4,3,555.9,640.8;4,4,699,640;4,5,841.5,640.8;4,6,983.5,641.5;4,7,1127.5,643;5,0,198.5,770;5,1,343,769.5;5,2,485.2,769.8;5,3,629,769.5;5,4,770.9,769.8;5,5,913.7,769.8;5,6,1056,772.5;6,0,271,896;6,1,414.5,896;6,2,558,896;6,3,701.5,896;6,4,845,896;6,5,988.5,896;7,0,198.5,1017.5;7,1,343.5,1018.5;7,2,484.7,1018.5;7,3,627.2,1018.5;7,4,769.7,1018.5;7,5,912.2,1018.5;7,6,1054.5,1020;8,0,271,1140;8,1,415.5,1140;8,2,556.2,1140;8,3,698.3,1140;8,4,840,1140;8,5,982.4,1140".split(';').map(s=>{const[r,k,x,y]=s.split(',').map(Number);return{id:r+'-'+k,x:x/12.54,y:y/12.54}});
+const TIPOS={
+ arena:['Arenas movedizas','Salir cuesta 2 movimientos.','Si tu colega va con prisa hacia una reliquia, que se meta aquí. Tú pasas por el borde, sonriendo.',['0-0','1-1','1-5','1-6','5-5','5-6','7-6','8-1','8-3']],
+ reliquia:['Reliquia','Combate obligatorio. Si ganas, conquistas la reliquia y robas 2 cartas de fragmento.','Deja que otros se desangren peleándola. Cuando les queden dos cartas en la mano, entras tú.',['0-1','0-4','4-2','6-5','8-2']],
+ hielo:['Hielo','Si te pasan por encima, caes: no puedes mover ese monigote en tu próximo turno.','Pásale por encima a quien vaya ganando y que se quede un turno patinando. Misión «Cambio climático», de regalo.',['0-2','0-3','2-0','2-1','2-2','2-4','3-1','3-5','3-6','4-0','4-1','5-1','6-0','6-1','6-3','6-4','7-1','7-5','8-4']],
+ vendetta:['Vendetta','Un monigote en cada Vendetta: ambos roban 1 carta y eligen a otro jugador, que devuelve al azar 1 de sus cartas de fragmento.','Ponte de acuerdo con tu peor enemigo para hundir al que va primero. Mañana ya os odiaréis otra vez.',['0-5','8-0']],
+ mercader:['Mercader','Coge una carta del descarte descartando tantas como su poder menos 1.','¿Alguien acaba de quemar un Nope? Recupéralo antes de que se acuerde de que existe.',['1-0','8-5']],
+ cofre:['Cofre','Roba 1 carta más de la pila.','Gratis y sin pelear. Llega antes que nadie y presume de ello.',['1-2','7-4']],
+ negociacion:['Negociación','Obligatoria con 2 monigotes: pactad el reparto de las cartas. Quien gane el dado decide si se cumple.','Promete lo que haga falta. Si ganas el dado, ya verás tú lo que cumples.',['1-3','4-7','5-0']],
+ teletransporte:['Teletransporte','Hay dos: entra por uno y sal por el otro.','Media vuelta al tablero en un turno. Ideal para aparecer justo detrás de quien te acaba de traicionar.',['1-4','7-2']],
+ puente:['Puente','Hacen falta 2 monigotes para cruzarlo, y los dos deben estar de acuerdo.','Pacta cruzar juntos... y cuando estés al otro lado, que se apañe. Tú a Londres y él a California.',['2-3']],
+ gancho:['Gancho','Tira el dado: 1, descarta tu mano. 2 o 3, recupera un ±1. 4, elige del descarte.','Es una máquina de gancho: a veces te llevas el peluche y a veces te quedas sin mano. Que lo pruebe otro primero.',['2-5','7-0']],
+ tunel:['Túneles','Sal por el túnel que quieras; la palanca decide quién pasa.','Si el que controla la palanca es tu «amigo», negocia antes de entrar. Si no, rodea.',['3-0','4-5','4-6','7-3']],
+ hierba:['Pradera','Casilla de paso: aquí no pasa nada.','Disfruta el momento de paz. Dura poco.',['3-2','3-4','5-2','5-4']],
+ caramelo:['Caramelo','Descarta 1 carta y roba 1.','Cambia esa birria de ±1 por algo con lo que hacer daño.',['3-3','5-3']],
+ casa:['Casas','Casillas del centro del tablero.','Desde aquí llegas a casi todo. Buen sitio para mirar a los demás y decidir a quién traicionar primero.',['4-3','4-4']],
+ palanca:['Palanca','Quien esté en la palanca controla quién pasa por los túneles.','El poder absoluto. Cobra peaje en cartas, promesas o favores. Y luego no abras.',['6-2']]};
+const tipoDe={};for(const k in TIPOS)for(const id of TIPOS[k][3])tipoDe[id]=k;
+const HEXI={};HEX.forEach(h=>HEXI[h.id]=h);
+const COLS=[['Dorado','#f6b028'],['Morado','#9a4bc0'],['Rojo','#d8314f'],['Azul','#3f7fe0']];
+const INI=['1-3','1-3','4-2','6-1'];
+let pos=INI.slice(),act=0,tipoSel=null,casSel='1-3';
+
+/* ---------- ficha lateral ---------- */
+function pintarJug(){$('#jug').innerHTML=COLS.map((c,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===act}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('')}
+function ficha(id){casSel=id;const t=TIPOS[tipoDe[id]];$('#c-nom').textContent=t[0];$('#c-reg').textContent=t[1];$('#c-put').innerHTML='<b>Para putear:</b> '+esc(t[2]);if(window.T3)T3.marcar()}
+const ORDEN=['reliquia','negociacion','hielo','arena','puente','tunel','palanca','teletransporte','gancho','vendetta','mercader','cofre','caramelo'];
+$('#tipos').innerHTML=ORDEN.map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${esc(TIPOS[k][0])} <small>${TIPOS[k][3].length}</small></button>`).join('');
+$('#tipos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;tipoSel=tipoSel===k?null:k;
+  $('#tipos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===tipoSel));
+  if(tipoSel)ficha(TIPOS[k][3][0]);else if(window.T3)T3.marcar()});
+$('#jug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;act=+b.dataset.i;pintarJug();ficha(pos[act])});
+pintarJug();ficha('1-3');
+function mover(id){if(pos[act]!==id){pos[act]=id;if(window.T3)T3.saltar(act)}ficha(id)}
+
+/* ---------- tablero 3D ---------- */
+function iniciar3D(){
+  const THREE=window.THREE,cont=$('#lienzo');
+  if(!THREE){$('#plano').hidden=false;$('.vistas').hidden=true;$('#aviso').textContent='Vista plana';return}
+  let renderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('#plano').hidden=false;$('.vistas').hidden=true;$('#aviso').textContent='Vista plana';return}
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  if(THREE.sRGBEncoding)renderer.outputEncoding=THREE.sRGBEncoding;
+  cont.prepend(renderer.domElement);
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(32,1,0.1,100);
+  scene.add(new THREE.HemisphereLight(0xfff6e0,0x1b3b33,0.75));
+  const sol=new THREE.DirectionalLight(0xffffff,0.85);sol.position.set(-5,11,6);sol.castShadow=true;
+  sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});sol.shadow.bias=-0.0008;scene.add(sol);
+  // tablero: losa con canto morado y la imagen encima
+  const S=10,tex=new THREE.TextureLoader().load('img/tablero.webp',()=>{pedir();$('#aviso').textContent='Arrastra para girar · toca una casilla'});
+  if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const canto=new THREE.MeshStandardMaterial({color:new THREE.Color(0x3a1450).convertSRGBToLinear(),roughness:.8});
+  const losa=new THREE.Mesh(new THREE.BoxGeometry(S,0.28,S),[canto,canto,new THREE.MeshStandardMaterial({map:tex,roughness:.9}),canto,canto,canto]);
+  losa.position.y=-0.14;losa.receiveShadow=true;scene.add(losa);
+  const w2=p=>({x:(p.x/100-0.5)*S,z:(p.y/100-0.5)*S});
+  // marcadores de casilla
+  const hexG=new THREE.CircleGeometry(0.62,6);
+  const anillo=new THREE.RingGeometry(0.5,0.63,6);
+  const mkHex=(geo,col,op)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));m.rotation.set(-Math.PI/2,0,Math.PI/2);m.position.y=0.012;m.visible=false;scene.add(m);return m};
+  const marcaSel=mkHex(anillo,0xffffff,1),marcaHover=mkHex(hexG,0xffffff,.28);
+  const fondoSel=mkHex(hexG,0xffffff,.3);
+  const marcasTipo=Array.from({length:19},()=>mkHex(anillo,0xffffff,.85));
+  // monigote de dibujos animados (como el de las cartas)
+  const grad=new THREE.DataTexture(new Uint8Array([70,70,70,255,150,150,150,255,255,255,255,255]),3,1,THREE.RGBAFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
+  const L=h=>new THREE.Color(h).convertSRGBToLinear();
+  const tinta=new THREE.MeshBasicMaterial({color:L(0x2c0c42),side:THREE.BackSide});
+  const negro=new THREE.MeshBasicMaterial({color:L(0x1d0a2a)});
+  const blanco=new THREE.MeshBasicMaterial({color:0xffffff});
+  const sph=new THREE.SphereGeometry(1,28,20);
+  function monigote(color){
+    const g=new THREE.Group(),cuerpo=new THREE.Group();g.add(cuerpo);
+    const mat=new THREE.MeshToonMaterial({color:L(color),gradientMap:grad});
+    const parte=(geo,m,pos,esc,rot,linea=1.07)=>{const o=new THREE.Mesh(geo,m);o.position.set(...pos);o.scale.set(...esc);if(rot)o.rotation.set(...rot);o.castShadow=true;cuerpo.add(o);
+      if(linea){const l=new THREE.Mesh(geo,tinta);l.position.copy(o.position);l.scale.set(esc[0]*linea,esc[1]*linea,esc[2]*linea);l.rotation.copy(o.rotation);cuerpo.add(l)}return o};
+    // peana del color del jugador
+    const peana=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.33,0.07,32),new THREE.MeshToonMaterial({color:L(color).multiplyScalar(.55),gradientMap:grad}));peana.position.y=0.035;peana.castShadow=peana.receiveShadow=true;g.add(peana);
+    const aro=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.035,10,40),new THREE.MeshBasicMaterial({color:0xffd35c}));aro.rotation.x=-Math.PI/2;aro.position.y=0.05;aro.visible=false;g.add(aro);g.userData.aro=aro;
+    parte(sph,mat,[-0.11,0.14,0.02],[0.09,0.1,0.11]);parte(sph,mat,[0.11,0.14,0.02],[0.09,0.1,0.11]);      // pies
+    parte(sph,mat,[0,0.36,0],[0.25,0.25,0.21]);                                                     // cuerpo
+    parte(sph,mat,[-0.26,0.4,0],[0.075,0.16,0.075],[0,0,-0.7]);parte(sph,mat,[0.26,0.4,0],[0.075,0.16,0.075],[0,0,0.7]); // brazos
+    parte(sph,mat,[0,0.78,0],[0.31,0.29,0.28]);                                                     // cabeza
+    parte(sph,mat,[-0.04,1.08,0],[0.06,0.13,0.06],[0,0,0.45]);parte(sph,mat,[0.06,1.09,0],[0.055,0.11,0.055],[0,0,-0.5]); // mechón
+    parte(sph,negro,[-0.1,0.81,0.245],[0.045,0.06,0.03],null,0);parte(sph,negro,[0.1,0.81,0.245],[0.045,0.06,0.03],null,0); // ojos
+    parte(sph,blanco,[-0.088,0.83,0.268],[0.014,0.016,0.01],null,0);parte(sph,blanco,[0.112,0.83,0.268],[0.014,0.016,0.01],null,0);
+    const boca=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.012,8,16,Math.PI),negro);boca.position.set(0,0.735,0.268);boca.rotation.set(0.25,0,Math.PI);cuerpo.add(boca);
+    const mof=new THREE.MeshBasicMaterial({color:L(0xff7a7a),transparent:true,opacity:.6});
+    parte(sph,mof,[-0.19,0.74,0.21],[0.04,0.025,0.015],[0,-0.6,0],0);parte(sph,mof,[0.19,0.74,0.21],[0.04,0.025,0.015],[0,0.6,0],0);
+    g.scale.setScalar(1.0);g.userData.cuerpo=cuerpo;return g;
+  }
+  const fichas=COLS.map(c=>{const m=monigote(c[1]);scene.add(m);return m});
+  const anim=fichas.map(()=>null);
+  function destino(i){const id=pos[i],h=w2(HEXI[id]);const mismos=pos.map((p,j)=>p===id?j:-1).filter(j=>j>=0);const n=mismos.indexOf(i);
+    const dx=mismos.length>1?(n===0?-0.24:0.24):0;return new THREE.Vector3(h.x+dx,0,h.z)}
+  fichas.forEach((f,i)=>f.position.copy(destino(i)));
+  // cámara orbital
+  let yaw=-0.22,pitch=0.9,tYaw=yaw,tPitch=pitch;
+  function encuadre(){const w=cont.clientWidth,h=cont.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();pedir()}
+  function situar(){const asp=cam.aspect;const r=(asp<1?21/asp:asp>1.05?20.3:21)*(0.88+0.12*Math.cos(pitch));
+    cam.position.set(r*Math.sin(pitch)*Math.sin(yaw),r*Math.cos(pitch)+0.01,r*Math.sin(pitch)*Math.cos(yaw));cam.lookAt(0,0,pitch<0.2?0:0.35)}
+  const vis=()=>{$('#v3d').setAttribute('aria-pressed',tPitch>0.2);$('#vtop').setAttribute('aria-pressed',tPitch<=0.2)};
+  $('#v3d').onclick=()=>{tPitch=0.9;tYaw=Math.round(tYaw/(Math.PI/2))*(Math.PI/2)-0.22;vis();pedir()};
+  $('#vtop').onclick=()=>{tPitch=0.001;tYaw=Math.round(tYaw/(Math.PI/2))*(Math.PI/2);vis();pedir()};
+  $('#vgir').onclick=()=>{tYaw-=Math.PI/2;pedir()};
+  $('#vres').onclick=()=>{pos=INI.slice();act=0;fichas.forEach((f,i)=>{anim[i]=null;f.position.copy(destino(i))});pintarJug();ficha(pos[0])};
+  // selección
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+  function apuntar(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
+  function casillaEn(){const hit=ray.intersectObject(losa)[0];if(!hit||hit.point.y<-0.01)return null;
+    const px=(hit.point.x/S+0.5)*100,py=(hit.point.z/S+0.5)*100;let best=null,bd=1e9;
+    for(const h of HEX){const d=(h.x-px)**2+(h.y-py)**2;if(d<bd){bd=d;best=h}}return bd<38?best.id:null}
+  function fichaEn(){let best=-1,bd=1e9;fichas.forEach((f,i)=>{const hit=ray.intersectObject(f,true)[0];if(hit&&hit.distance<bd){bd=hit.distance;best=i}});return best}
+  let arr=null,mov=false;
+  const el=renderer.domElement;
+  el.addEventListener('pointerdown',e=>{arr={x:e.clientX,y:e.clientY,yaw:tYaw,pitch:tPitch,t:e.pointerType};mov=false});
+  el.addEventListener('pointermove',e=>{
+    if(arr){const dx=e.clientX-arr.x,dy=e.clientY-arr.y;if(!mov&&Math.hypot(dx,dy)>6)mov=true;
+      if(mov){tYaw=arr.yaw-dx*0.008;if(arr.t==='mouse')tPitch=Math.max(0.001,Math.min(1.2,arr.pitch-dy*0.006));yaw=tYaw;pitch=tPitch;vis();pedir()}return}
+    if(e.pointerType!=='mouse')return;apuntar(e);const id=casillaEn();
+    if(id){const h=w2(HEXI[id]);marcaHover.position.x=h.x;marcaHover.position.z=h.z;marcaHover.visible=true}else marcaHover.visible=false;
+    el.style.cursor=(fichaEn()>=0||id)?'pointer':'';pedir()});
+  el.addEventListener('pointerleave',()=>{marcaHover.visible=false;pedir()});
+  window.addEventListener('pointerup',e=>{if(!arr)return;const fue=mov;arr=null;if(fue)return;if(e.target!==el)return;
+    apuntar(e);const f=fichaEn();if(f>=0){act=f;pintarJug();ficha(pos[act]);return}
+    const id=casillaEn();if(id)mover(id)});
+  function marcar(){const h=w2(HEXI[casSel]);marcaSel.position.x=fondoSel.position.x=h.x;marcaSel.position.z=fondoSel.position.z=h.z;marcaSel.visible=fondoSel.visible=true;
+    const ids=tipoSel?TIPOS[tipoSel][3]:[];marcasTipo.forEach((m,i)=>{const id=ids[i];m.visible=!!id&&id!==casSel;if(id){const p=w2(HEXI[id]);m.position.x=p.x;m.position.z=p.z}});
+    fichas.forEach((f,i)=>f.userData.aro.visible=i===act);pedir()}
+  function saltar(i){anim[i]={de:fichas[i].position.clone(),a:destino(i),t0:performance.now()};fichas.forEach((f,j)=>{if(j!==i&&!anim[j])f.position.copy(destino(j))});pedir()}
+  window.T3={marcar,saltar};
+  // bucle (solo mientras hace falta)
+  let pend=false,visible=true;
+  function pedir(){if(!pend&&visible){pend=true;requestAnimationFrame(frame)}}
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){pend=false;let seguir=false;
+    yaw+=(tYaw-yaw)*0.15;pitch+=(tPitch-pitch)*0.15;if(Math.abs(tYaw-yaw)>1e-3||Math.abs(tPitch-pitch)>1e-3)seguir=true;
+    fichas.forEach((f,i)=>{const a=anim[i];if(a){const t=reduce?1:Math.min(1,(now-a.t0)/480);f.position.lerpVectors(a.de,a.a,t);f.position.y=Math.sin(Math.PI*t)*0.7;
+        if(t>=1)anim[i]=null;else seguir=true}
+      f.rotation.y=Math.atan2(cam.position.x-f.position.x,cam.position.z-f.position.z);
+      const c=f.userData.cuerpo;if(i===act&&!reduce){c.position.y=Math.abs(Math.sin(now/260))*0.06;seguir=true}else c.position.y=0});
+    situar();renderer.render(scene,cam);if(seguir)pedir()}
+  const ro=new ResizeObserver(encuadre);ro.observe(cont);
+  const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)pedir()});io.observe(cont);
+  encuadre();marcar();
+}
+if(window.THREE)iniciar3D();else window.addEventListener('load',iniciar3D);
+
+/* ---------- cartas ---------- */
+const HAB=[
+['01_el_nopes','El Nopes','Cada vez que otro jugador active una carta Nope para contrarrestar otra carta, puedes robar una carta de la pila. Tú no puedes usar cartas Nope.','Pica a los demás para que se peleen a Nopes. Cada Nope que vuela es una carta para ti.'],
+['02_habilidoso','Habilidoso','Puedes descartar una carta para contrarrestar cualquier carta de ±2 de poder.','¿Te quieren robar con un ±2? Tiras la carta más inútil de tu mano y se lo anulas en la cara.'],
+['04_mercader','Mercader','El coste del mercader para ti cuesta uno menos. No puedes hacer de mercader para los demás.','El descarte es tu supermercado con descuento. Lo que otros tiran, tú lo recompras barato.'],
+['05_el_all_in','El All In','Si solo te queda una carta en la mano, puedes utilizarla como un ±3 de poder.','Haz como que estás acabado con una sola carta. Cuando ataquen, esa carta vale ±3.'],
+['06_campeon','Campeón','Si ganas la batalla como atacante por una reliquia, robas una carta de la pila y recuperas un ±1 de la pila de descartes.','Ataca reliquias sin miedo: ganar te sale con propina.'],
+['07_profanador','Profanador','No respeta el pacto de caballeros. Si ganas la batalla después de que alguien haya usado el Pacto de Caballeros, robas una carta de la pila de fragmentos y recuperas dos ±1 de la pila de descartes.','Que alguien saque el Pacto de Caballeros, que tú no eres ningún caballero.'],
+['08_superviviente','Superviviente','Si pierdes la batalla como atacante por una reliquia, puedes recuperar de la pila de descartes una carta de hasta ±2 usada en esa misma batalla.','Ataca a lo loco: si pierdes, rescatas la mejor carta que se quemó.'],
+['09_saqueador','Saqueador','Cuando uno de tus rivales ataca y pierde la batalla por una reliquia, puede recuperar de la pila de descartes una carta de ±1.','Las batallas perdidas de los demás dejan restos en el descarte. Tú los recoges.'],
+['10_intocable','Intocable','Los rivales no pueden ni robarte fragmentos ni intercambiarte fragmentos.','Tus fragmentos, en caja fuerte. Que los demás se roben entre ellos.'],
+['11_tasador','Tasador','Cada vez que alguien gana una reliquia, puedes ver los fragmentos que ha ganado. Si robas una carta de fragmento a otro jugador, puedes ver su mano y elegir.','Tú sabes quién va ganando de verdad. Y cuando robas, nada de al azar: eliges.'],
+['12_guante_blanco','Guante Blanco','Si tienes 0 cartas al empezar tu turno, robas 2 cartas de la pila en lugar de 1.','Vacíate la mano a propósito y al turno siguiente cobras doble. Con elegancia.'],
+['13_envidioso','Envidioso','Recuperas una carta de ±1 de la pila de descartes cuando otro jugador gana una reliquia.','Cada reliquia ajena te duele, pero te paga. Anima a los demás a pelearse.'],
+['14_el_fullas','El Fullas','Siempre decides en las casillas de negociación en las que participes, aunque pierdas. También puedes impedir que se traicione cuando negocian otros.','Negocia con quien quieras: la última palabra siempre es tuya.'],
+['15_ahorrador','Ahorrador','Cuando intercambias 4 cartas de Piedras preciosas ±1 por una carta de fragmento, puedes recuperar un ±1 de la pila de descartes.','Junta calderilla, cámbiala por un fragmento y encima te dan la vuelta.'],
+['17_alquimista','Alquimista','El fragmento envenenado te cuenta como tres fragmentos en lugar de −1.','Todos huyen del fragmento maldito. Tú suplicas que te lo regalen.'],
+['18_ladronzuelo','Ladronzuelo','Puedes utilizar dos cartas de ±1 como robar una carta aleatoria.','Dos ±1 sueltos son un atraco en potencia. Elige víctima.'],
+['19_sepulturero','Sepulturero','Las misiones de los demás no dan fragmentos. Tu misión completada solo te da un fragmento.','Que se maten por cumplir misiones. No les va a servir de nada.'],
+['21_dementor','Dementor','Cada vez que otro jugador robe una carta de fragmentos de una reliquia, recuperas un ±1. Si alguien roba el fragmento maldito, puede regalártelo y te lo quedas para siempre.','Te alimentas de las victorias ajenas. El riesgo: que te endosen el maldito.'],
+['22_caramelito','Caramelito','Puedes activar en cada casilla de hielo el efecto de una casilla de caramelo: descartar una carta y robar una carta.','El hielo para ti es una tienda de chuches. Patina y cambia cartas.'],
+['23_el_atajos','El Atajos','Puedes atravesar los túneles por tu cuenta sin necesidad de la palanca.','Que el de la palanca cobre peaje a otros. Tú pasas por la cara.'],
+['24_el_taxes','El Taxes','Si entregas una carta de fragmentos a otro jugador después de haber ganado una reliquia, puede recuperar de la pila de descartes hasta tres cartas de ±1.','Hacienda eres tú: repartes un poco y recoges mucho.'],
+['25_indeciso','Indeciso','Si terminas tu turno con una sola carta en tu mano, puedes cambiársela a otro jugador por una suya aleatoria.','¿Esa carta no te gusta? Pues para otro. A ver qué te toca.'],
+['26_escapista','Escapista','Cuando entras en un teletransporte, puedes salir también en cualquiera de las cuatro esquinas del tablero.','Te persiguen, entras al teletransporte y apareces en la otra punta. Adiós, adiós.'],
+['29_maps','Maps','Cuando entras en una casilla de negociación, puedes elegir un monigote rival y traerlo contigo.','Elige con quién negocias. Mejor con el que nunca gana dados.']];
+const MIS=[
+['01_dulce_vendetta','Dulce vendetta',1,'Utiliza la casilla de Vendetta para vengarte de otro jugador.','La venganza se sirve fría y en casilla morada.'],
+['02_amiga_date_cuenta','Amiga, date cuenta',1,'Roba una carta a un jugador que te haya robado previamente.','Apúntate quién te robó. Tu momento llegará.'],
+['03_no_ni_na','No ni na',2,'Contrarresta con un Nope la carta Nope de otro jugador.','El Nope al Nope. La mesa entera grita.'],
+['04_pago_yo','Pago yo',2,'Usa un Nope para contrarrestar una carta dirigida a otro jugador.','Salva a alguien... y luego pásale la factura.'],
+['05_jeje_god','Jeje, God',1,'Intercambia el fragmento maldito con otro jugador.','Sonríe mucho mientras se lo das.'],
+['06_hasta_que_la_muerte','Hasta que la muerte nos separe',2,'Haz que otro jugador gane una reliquia en la que solo hayas jugado cartas a su favor.','Ayudar también cuenta... si te pagan por ello.'],
+['07_hacienda_somos_todos','Hacienda somos todos',3,'Comparte el premio de una reliquia con otro jugador.','Generosidad con retorno: 3 fragmentos.'],
+['08_voto_en_blanco','Voto en blanco',1,'Siendo defensor en una batalla, no juegues ninguna carta en todo el combate.','Cruza los brazos y mira cómo se pelean.'],
+['09_cambio_climatico','Cambio climático',1,'Haz que otro jugador caiga en una casilla de hielo pasando por encima de él.','Pásale por encima. Literalmente.'],
+['10_tu_a_londres','Tú a Londres y yo a California',2,'Traiciona a otro jugador pasando tú por el puente y no dejándolo pasar a él.','Cruzad juntos, dijiste. Mentiste.'],
+['11_comercial_en_practicas','Comercial en prácticas',2,'En una casilla de negociación, negocia quedarte únicamente con la carta robada de la pila.','Que se quede él con el fragmento. Tú tienes un plan.'],
+['12_que_puente','Qué puente ni qué puente',2,'Pasa por el puente con tus dos monigotes.','Para cruzar el puente no necesitas a nadie: te tienes a ti mismo.'],
+['13_que_no_panda','Que no panda el cúnico',2,'Siendo defensor en una batalla, sé el último de tu equipo en jugar una carta y ganad el combate.','Aguanta la carta hasta el final. Sangre fría.'],
+['14_agarrame_el_cubata','Agárrame el cubata',3,'Siendo defensor en una batalla, juega la última carta a favor de otro jugador y haz que gane la reliquia.','Decide tú quién gana. Y cobra por ello.'],
+['15_espabila_socio','Espabila, socio',2,'En una casilla de negociación, promete tu carta de fragmento a otro jugador; si ganas el dado, traiciónalo y quédatela.','La traición de manual. Pon tu mejor cara de honrado.'],
+['16_santa_rita','Santa Rita, Rita',1,'Si otro jugador te apoya con cartas en una batalla, prométele una carta de fragmento y luego no se la des.','Lo que se da no se quita... salvo en Monigotes.']];
+const PRI=[
+['01_robar_fragmento','Robar fragmento',4,1,'Roba una carta de fragmentos al azar de un rival a elegir. O úsala como +4 o −4 en tu batalla.','La carta más odiada de la mesa. Guárdala para quien va primero.'],
+['02_pacto_de_caballeros','Pacto de caballeros',4,1,'Úsala al entrar en la batalla por una reliquia, antes de tirar los dados: ninguno de tus oponentes puede pelear. O úsala como ±4.','Aquí no se mete nadie. Salvo un Profanador.'],
+['03_nope','Nope',3,6,'Úsala en el turno de cualquier jugador para contrarrestar cualquier carta de otro jugador. O úsala como ±3.','Respuesta universal a todo. Y hay seis.'],
+['04_vpo','V.P.O.',3,2,'Intercambia una reliquia conquistada por una reliquia activa. O úsala como ±3.','Su reliquia ahora es tuya. Mudanza exprés.'],
+['05_robar_carta','Robar carta',2,5,'Roba una carta aleatoria de la mano de otro jugador. O úsala como ±2.','A ciegas, de la mano de quien quieras.'],
+['06_tortuguitas','Todo sea por las tortuguitas',2,5,'Cambia esta carta por dos cartas de +1 o −1 de la pila de descartes. O úsala como ±2.','Dos por una. Ecologista y rentable.'],
+['07_intercambio_monigotes','Intercambio de monigotes',2,5,'Intercambia entre sí dos monigotes activos cualquiera del tablero. O úsala como ±2.','¿Iba a llegar a la reliquia? Ya no.'],
+['08_intercambio_fragmentos','Intercambio de fragmentos',2,5,'Elige un jugador e intercambia una carta de fragmentos por una aleatoria de las suyas. O úsala como ±2.','Cambia tu fragmento maldito por uno de los buenos. A ver si cuela.'],
+['09_piedras_preciosas','Piedras preciosas',1,24,'Modifica en +1 o −1 el resultado de tu próxima batalla. Descarta cuatro iguales para robar una carta de fragmentos.','Calderilla que decide batallas. Y cuatro juntas son un fragmento.']];
+const FRA=[['1','Un fragmento','Vale 1 fragmento.','Lo justo para presumir.'],['2','Dos fragmentos','Vale 2 fragmentos.','Ya empieza a doler que te lo roben.'],['3','Tres fragmentos','Vale 3 fragmentos.','La carta que todos quieren robarte.'],['4','Cuatro fragmentos','Vale 4 fragmentos.','Escóndela bien. Dentro de tu cara de póquer.'],['maldito','Fragmento maldito','Este fragmento cuenta como −1.','Nadie lo quiere. Por eso es tan divertido regalarlo.']];
+const MAZOS={
+ hab:{t:'Habilidades',c:'#083878',n:HAB.length,intro:'Cada jugador tiene una habilidad que le rompe una regla a su favor. Conocer la de los demás es media partida.',
+   it:HAB.map(c=>({img:'hab_'+c[0],nom:c[1],reg:c[2],put:c[3]}))},
+ mis:{t:'Misiones',c:'#005040',n:MIS.length,intro:'Objetivos secretos que pagan fragmentos. Casi todos consisten en hacerle algo feo a alguien.',
+   it:MIS.map(c=>({img:'mis_'+c[0],nom:c[1],x:'+'+c[2]+' frag.',reg:c[3]+' Recompensa: '+c[2]+(c[2]>1?' fragmentos.':' fragmento.'),put:c[4]}))},
+ pri:{t:'La pila',c:'#4c205c',n:54,intro:'54 cartas para atacar, defenderte o sumar en las batallas. Si no te interesa su efecto, todas valen como poder.',
+   it:PRI.map(c=>({img:'pri_'+c[0],nom:c[1],x:'×'+c[3],reg:c[4],put:c[5]}))},
+ fra:{t:'Fragmentos',c:'#780c18',n:16,intro:'Lo que de verdad cuenta al final. Y lo que todo el mundo intentará quitarte.',
+   it:FRA.map(c=>({img:'fra_'+c[0],nom:c[1],reg:c[2],put:c[3]}))}};
+let mazo='hab',vista=0;
+const tabs=$('#tabs');
+tabs.innerHTML=Object.entries(MAZOS).map(([k,m])=>`<button type="button" role="tab" data-k="${k}" style="--c:${m.c}" aria-selected="${k===mazo}">${m.t} <small>${m.n}</small></button>`).join('');
+function cartas(){
+  const m=MAZOS[mazo];$('#intro').textContent=m.intro;$('#cartas').style.setProperty('--c',m.c);
+  tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===mazo));
+  $('#carril').innerHTML=m.it.map((c,i)=>`<button type="button" class="carta" data-i="${i}"><img src="img/${c.img}.webp" loading="lazy" width="440" height="650" alt="Carta ${esc(c.nom)}"><h3>${esc(c.nom)}${c.x?`<span class="x">${esc(c.x)}</span>`:''}</h3><p>${esc(c.put)}</p></button>`).join('');
+  $('#carril').scrollLeft=0;
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){mazo=b.dataset.k;cartas()}});
+const dlg=$('#dlg');
+function verCarta(i){const m=MAZOS[mazo],n=m.it.length;vista=(i+n)%n;const c=m.it[vista];
+  dlg.style.setProperty('--c',m.c);$('#d-mazo').textContent=m.t;
+  $('#d-img').src='img/'+c.img+'.webp';$('#d-img').alt='Carta '+c.nom;$('#d-nom').textContent=c.nom;$('#d-reg').textContent=c.reg;
+  $('#d-put').innerHTML='<b>Cómo putear:</b> '+esc(c.put)}
+$('#carril').addEventListener('click',e=>{const b=e.target.closest('.carta');if(!b)return;verCarta(+b.dataset.i);
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')});
+const cerrar=()=>dlg.close?dlg.close():dlg.removeAttribute('open');
+$('#dlg-x').onclick=cerrar;$('#d-ant').onclick=()=>verCarta(vista-1);$('#d-sig').onclick=()=>verCarta(vista+1);
+dlg.addEventListener('click',e=>{if(e.target===dlg)cerrar()});
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')verCarta(vista+1);if(e.key==='ArrowLeft')verCarta(vista-1)});
+const desplazar=d=>{const r=$('#carril');r.scrollBy({left:d*r.clientWidth*.8,behavior:'smooth'})};
+$('#ant').onclick=()=>desplazar(-1);$('#sig').onclick=()=>desplazar(1);
+$('#carril').addEventListener('keydown',e=>{if(e.key==='ArrowRight')desplazar(1);if(e.key==='ArrowLeft')desplazar(-1)});
+cartas();
+
+/* ---------- test ---------- */
+const PREG=[
+ ['Tu amigo te propone un pacto. Tú…',[['Acepto y ya veré si lo cumplo','f'],['Le robo una carta mientras habla','l'],['Me acuerdo de lo que me hizo en 2019','e']]],
+ ['Alguien va ganando de calle. Tú…',[['Le ofrezco una alianza para hundir al resto','f'],['Le saco el fragmento sin que se entere','l'],['Sufro. Mucho. Pero me consuela algo','e']]],
+ ['Al final de la partida, tus amigos dicen de ti…',[['«Con este no se puede negociar»','f'],['«¿Dónde está mi carta?»','l'],['«Qué rencoroso eres»','e']]]];
+const PERF={f:['14_el_fullas','El Fullas','Negocias como nadie y siempre tienes la última palabra, aunque pierdas el dado.'],
+ l:['18_ladronzuelo','Ladronzuelo','Manos rápidas y conciencia tranquila. Dos ±1 y ya estás robando.'],
+ e:['13_envidioso','Envidioso','Cada victoria ajena te duele, pero sabes sacarle partido.'],
+ p:['07_profanador','Profanador','Un poco de todo y ningún respeto por los pactos. Peligro máximo.']};
+const resp=[null,null,null];
+function test(){
+  $('#preguntas').innerHTML=PREG.map((p,i)=>`<fieldset class="preg"><legend>${esc(p[0])}</legend><div class="ops">${p[1].map(o=>`<button type="button" data-q="${i}" data-v="${o[1]}" aria-pressed="${resp[i]===o[1]}">${esc(o[0])}</button>`).join('')}</div></fieldset>`).join('');
+  const n=resp.filter(Boolean).length;let k='p';
+  if(n===3){const c={};resp.forEach(v=>c[v]=(c[v]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1]);k=top[0][1]>=2?top[0][0]:'p'}
+  const r=n===3?PERF[k]:null,faltan=3-n;
+  $('#res').innerHTML=r?`<img src="img/hab_${r[0]}.webp" width="440" height="652" alt="Carta ${esc(r[1])}"><div><p>Eres…</p><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p><button type="button" class="btn" id="copiar">Copiar para mis stories</button><p class="msg" id="cp-msg" role="status"></p></div>`
+   :`<img src="img/dorso.webp" width="420" height="594" alt="Dorso de carta de Monigotes"><div><h3>¿Quién eres?</h3><p>${faltan===3?'Responde las tres preguntas':faltan===1?'Te falta una pregunta':'Te faltan '+faltan+' preguntas'} y le damos la vuelta a tu carta.</p></div>`;
+  if(r)$('#copiar').onclick=async()=>{try{await navigator.clipboard.writeText(`En Monigotes soy ${r[1]}: ${r[2]} ¿Y tú qué traidor eres?`);$('#cp-msg').textContent='Copiado. Ahora etiqueta a tus futuras víctimas.'}catch(e){$('#cp-msg').textContent='No se ha podido copiar desde aquí.'}};
+}
+$('#preguntas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;resp[+b.dataset.q]=b.dataset.v;test()});
+test();
+
+/* ---------- navegación: sección activa y barra de reserva en móvil ---------- */
+const enlaces=[...document.querySelectorAll('#menu a')];
+const secObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)enlaces.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))})},{rootMargin:'-45% 0px -50% 0px'});
+enlaces.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)secObs.observe(s)});
+const barra=$('#barra');
+const resObs=new IntersectionObserver(es=>{const r=es[0];const pasado=!r.isIntersecting&&r.boundingClientRect.top<0;barra.classList.toggle('ver',pasado);barra.setAttribute('aria-hidden',!pasado)});
+resObs.observe($('#reservar'));
+
+/* ---------- reserva ---------- */
+const f=$('#f-reserva'),msg=$('#r-msg');
+let db=null,user=null;
+// Web oficial: los formularios van a /api/enviar (Vercel), que te manda el aviso y responde a la persona.
+const API=true;
+async function guardar(col,datos){
+  if(API){const r=await fetch('/api/enviar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:col,botcheck:($('#r-hp')||{}).value||'',...datos})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'envio');return}
+  if(!db||!user)throw 'preview';
+  await db.doc(col+'/'+await user.id()).set(datos)}
+if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{db=d}).catch(()=>{});window.claude.use('user').then(u=>{user=u}).catch(()=>{})}
+f.addEventListener('submit',async e=>{
+  e.preventDefault();msg.className='msg';
+  const email=$('#r-email').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg.textContent='Ese correo no parece válido. Revísalo.';msg.classList.add('mal');return}
+  if(!$('#r-ok').checked){msg.textContent='Marca la casilla para que podamos escribirte.';msg.classList.add('mal');return}
+  if($('#r-hp')&&$('#r-hp').value)return;
+  try{
+    const d=new Date(),z=n=>String(n).padStart(2,'0');
+    const fecha=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+    await guardar('reservas',{email,fecha,acepta:true});
+    msg.textContent=API?'¡Dentro! Te acabamos de escribir a '+email+'. Míralo (y el spam, que ahí también hay traidores).':'¡Reservado! Te escribiremos a '+email+' en cuanto haya unidades.';msg.classList.add('bien');f.reset();
+  }catch(err){msg.textContent=err==='preview'?'En esta vista previa las reservas aún no se guardan. En la web publicada irán a la lista de espera.':'No se ha podido guardar la reserva. Inténtalo de nuevo en un momento.';msg.classList.add('mal')}
+});
+/* ---------- en la mesa ---------- */
+const RES=[
+ ['hab_01_el_nopes','El Nopes','Dije que no a todo. Tres veces. Aun así acabé sin fragmentos. Cinco estrellas.'],
+ ['hab_04_mercader','Mercader','Le vendí a mi mejor amigo su propia carta. Más barata, eso sí. Soy buena gente.'],
+ ['hab_12_guante_blanco','Guante Blanco','Yo no robé nada. La reliquia se vino conmigo ella solita.']];
+$('#resenas').innerHTML=RES.map(r=>`<figure class="resena"><img src="img/${r[0]}.webp" alt="" loading="lazy" width="440" height="652"><span class="est" aria-label="5 de 5">★★★★★</span><blockquote>${r[2]}</blockquote><figcaption>${r[1]} · personaje del juego</figcaption></figure>`).join('');
+const ft=$('#f-traicion'),tmsg=$('#t-msg');
+ft.addEventListener('submit',async e=>{
+  e.preventDefault();tmsg.className='msg';
+  const texto=$('#t-texto').value.trim(),apodo=$('#t-apodo').value.trim().slice(0,40);
+  if(texto.length<15){tmsg.textContent='Cuéntanos un poco más, que esto se pone interesante.';tmsg.classList.add('mal');return}
+  if(!$('#t-ok').checked){tmsg.textContent='Marca la casilla para que podamos publicarla.';tmsg.classList.add('mal');return}
+  try{await guardar('traiciones',{apodo,texto:texto.slice(0,500),fecha:new Date().toISOString().slice(0,16).replace('T',' '),publicar:true});
+    tmsg.textContent='¡Recibida! Si es de las buenas, la verás publicada.';tmsg.classList.add('bien');ft.reset()}
+  catch(err){tmsg.textContent=err==='preview'?'En esta vista previa las historias aún no se guardan. En la web publicada nos llegarán a nosotros.':'No se ha podido enviar. Inténtalo de nuevo en un momento.';tmsg.classList.add('mal')}
+});
+/* ---------- ficha rápida, vídeo y muro ---------- */
+// Rellena cuando lo tengas: p. ej. jugadores:'3–6', edad:'+12', duracion:'45 min'
+const FICHA={jugadores:null,edad:null,duracion:null};
+const rap=$('#rapida');
+[['jugadores','jugadores'],['edad','años'],['duracion','por partida']].forEach(([k,t])=>{if(FICHA[k]){const li=document.createElement('li');const b=document.createElement('b');b.textContent=FICHA[k];li.append(b,' '+t);rap.append(li)}});
+{const li=document.createElement('li');li.className='lema2';li.textContent='Se aprende en una partida. Se pierden amigos en todas.';rap.append(li)}
+// Cuando tengas el vídeo, pon aquí su ruta (p. ej. 'video/como-se-juega.mp4')
+const VIDEO_TUTO=null;
+$('#video-tuto').innerHTML=VIDEO_TUTO
+  ?`<video src="${VIDEO_TUTO}" poster="img/tablero.webp" controls playsinline preload="none"></video>`
+  :`<img src="img/tablero.webp" alt="" width="1254" height="1254" loading="lazy"><div class="tapa"><span class="play" aria-hidden="true"></span><b>Cómo se juega, en 2 minutos</b><small>Vídeo muy pronto</small></div>`;
+// Historias aprobadas para el muro de la web oficial: {apodo:'Laura',texto:'…'}
+const MURO=[];
+function pintarMuro(lista){const m=$('#muro');m.textContent='';
+  lista.forEach(v=>{if(!v||!v.texto)return;const f=document.createElement('figure');f.className='traicion';const bq=document.createElement('blockquote');bq.textContent=v.texto;const fc=document.createElement('figcaption');fc.textContent=v.apodo||'Anónimo';f.append(bq,fc);m.append(f)});
+  $('#muro-w').hidden=!m.children.length}
+if(MURO.length)pintarMuro(MURO);
+async function cargarMuro(){if(!db||MURO.length)return;try{const q=await db.collection('muro').limit(12).get();pintarMuro(q.docs.map(d=>d.data()))}catch(e){}}
+if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{if(d){db=d;cargarMuro()}}).catch(()=>{})}
+}
+</script>
+<script src="js/three.min.js" defer></script>
+</body>
+</html>
