@@ -474,7 +474,7 @@ function iniciar3D(){
   const negro=new THREE.MeshBasicMaterial({color:L(0x1d0a2a)});
   const blanco=new THREE.MeshBasicMaterial({color:0xffffff});
   const sph=new THREE.SphereGeometry(1,28,20);
-  function monigote(color){
+  function monigote(color,tipo){
     const g=new THREE.Group(),cuerpo=new THREE.Group();g.add(cuerpo);
     const mat=new THREE.MeshToonMaterial({color:L(color),gradientMap:grad});
     const parte=(geo,m,pos,esc,rot,linea=1.07)=>{const o=new THREE.Mesh(geo,m);o.position.set(...pos);o.scale.set(...esc);if(rot)o.rotation.set(...rot);o.castShadow=true;cuerpo.add(o);
@@ -484,17 +484,53 @@ function iniciar3D(){
     const aro=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.035,10,40),new THREE.MeshBasicMaterial({color:0xffd35c}));aro.rotation.x=-Math.PI/2;aro.position.y=0.05;aro.visible=false;g.add(aro);g.userData.aro=aro;
     parte(sph,mat,[-0.11,0.14,0.02],[0.09,0.1,0.11]);parte(sph,mat,[0.11,0.14,0.02],[0.09,0.1,0.11]);      // pies
     parte(sph,mat,[0,0.36,0],[0.25,0.25,0.21]);                                                     // cuerpo
-    parte(sph,mat,[-0.26,0.4,0],[0.075,0.16,0.075],[0,0,-0.7]);parte(sph,mat,[0.26,0.4,0],[0.075,0.16,0.075],[0,0,0.7]); // brazos
+    parte(sph,mat,[-0.26,0.4,0],[0.075,0.16,0.075],[0,0,-0.7]);                                       // brazo izq.
+    if(tipo===0)parte(sph,mat,[0.27,0.6,0.02],[0.075,0.17,0.075],[0,0,-0.35]);else parte(sph,mat,[0.26,0.4,0],[0.075,0.16,0.075],[0,0,0.7]); // brazo der.
     parte(sph,mat,[0,0.78,0],[0.31,0.29,0.28]);                                                     // cabeza
-    parte(sph,mat,[-0.04,1.08,0],[0.06,0.13,0.06],[0,0,0.45]);parte(sph,mat,[0.06,1.09,0],[0.055,0.11,0.055],[0,0,-0.5]); // mechón
+    if(tipo!==1){parte(sph,mat,[-0.04,1.08,0],[0.06,0.13,0.06],[0,0,0.45]);parte(sph,mat,[0.06,1.09,0],[0.055,0.11,0.055],[0,0,-0.5]);} // mechón
     parte(sph,negro,[-0.1,0.81,0.245],[0.045,0.06,0.03],null,0);parte(sph,negro,[0.1,0.81,0.245],[0.045,0.06,0.03],null,0); // ojos
     parte(sph,blanco,[-0.088,0.83,0.268],[0.014,0.016,0.01],null,0);parte(sph,blanco,[0.112,0.83,0.268],[0.014,0.016,0.01],null,0);
     const boca=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.012,8,16,Math.PI),negro);boca.position.set(0,0.735,0.268);boca.rotation.set(0.25,0,Math.PI);cuerpo.add(boca);
     const mof=new THREE.MeshBasicMaterial({color:L(0xff7a7a),transparent:true,opacity:.6});
     parte(sph,mof,[-0.19,0.74,0.21],[0.04,0.025,0.015],[0,-0.6,0],0);parte(sph,mof,[0.19,0.74,0.21],[0.04,0.025,0.015],[0,0.6,0],0);
+    // accesorio de cada personaje (como en la portada)
+    const T=(c,o={})=>new THREE.MeshToonMaterial(Object.assign({color:L(c),gradientMap:grad},o));
+    const cejas=()=>{parte(new THREE.BoxGeometry(1,1,1),negro,[-0.1,0.885,0.255],[0.1,0.022,0.02],[0,0,-0.45],0);parte(new THREE.BoxGeometry(1,1,1),negro,[0.1,0.885,0.255],[0.1,0.022,0.02],[0,0,0.45],0)};
+    const cristal=(pos,e)=>parte(new THREE.OctahedronGeometry(1,0),T(0xc07ae8),pos,[e*0.55,e,e*0.55]);
+    if(tipo===0){ // héroe dorado: capa morada y cristal en alto
+      parte(new THREE.CylinderGeometry(0.21,0.4,0.56,28,1,true,Math.PI*0.3,Math.PI*1.4),T(0x7a2fa0,{side:THREE.DoubleSide}),[0,0.33,-0.04],[1,1,1],null,1.05);
+      parte(sph,T(0xffd35c),[0,0.55,0.2],[0.045,0.045,0.03]);
+      cristal([0.33,0.86,0.03],0.11);
+    }else if(tipo===1){ // mago morado: capucha, capa y báculo
+      const cap=T(0x5e2378,{side:THREE.DoubleSide});
+      parte(new THREE.SphereGeometry(1,28,20,Math.PI/2+0.75,Math.PI*2-1.5),cap,[0,0.8,-0.015],[0.345,0.33,0.31],null,1.05);
+      parte(new THREE.ConeGeometry(1,1,16),cap,[0,1.1,-0.14],[0.1,0.2,0.1],[-0.6,0,0]);
+      parte(new THREE.CylinderGeometry(0.2,0.3,0.42,28,1,true),cap,[0,0.34,0],[1,1,1],null,1.05);
+      parte(new THREE.CylinderGeometry(0.022,0.022,0.9,10),T(0x9a6a36),[-0.34,0.53,0.08],[1,1,1],null,1.3);
+      parte(sph,T(0xffd35c),[-0.34,1.0,0.08],[0.04,0.04,0.04]);
+      cristal([-0.34,1.12,0.08],0.09);cejas();
+    }else if(tipo===2){ // pícaro rojo: pañuelo al cuello
+      const pan=T(0xa8182f);
+      parte(new THREE.TorusGeometry(0.2,0.06,10,28),pan,[0,0.57,0.01],[1,1,0.9],[Math.PI/2-0.15,0,0],1.08);
+      parte(new THREE.ConeGeometry(1,1,8),pan,[0.2,0.5,0.08],[0.06,0.15,0.035],[0.2,0.4,-0.5],1.1);
+      parte(new THREE.ConeGeometry(1,1,8),pan,[0.25,0.49,0.02],[0.05,0.12,0.03],[0,0.4,-1.0],1.1);
+      cejas();
+    }else{ // caballero azul: casco con penacho y escudo
+      const plata=T(0xb9c1d0);
+      parte(new THREE.SphereGeometry(1,28,14,0,Math.PI*2,0,Math.PI*0.42),plata,[0,0.78,0],[0.33,0.31,0.3],null,1.05);
+      for(let k=-1;k<=1;k+=2)parte(new THREE.BoxGeometry(1,1,1),negro,[k*0.05,0.93,0.265],[0.018,0.07,0.02],[-0.4,0,0],0);
+      parte(sph,T(0x2a5fc4),[0,1.12,-0.08],[0.07,0.12,0.16],[0.5,0,0]);
+      const sh=new THREE.Shape();sh.moveTo(-0.13,0.15);sh.lineTo(0.13,0.15);sh.lineTo(0.13,0.01);sh.quadraticCurveTo(0.12,-0.12,0,-0.18);sh.quadraticCurveTo(-0.12,-0.12,-0.13,0.01);sh.closePath();
+      const geo=new THREE.ExtrudeGeometry(sh,{depth:0.03,bevelEnabled:false});
+      const esc=parte(geo,T(0x7a2fa0),[-0.27,0.38,0.2],[1,1,1],[0,-0.35,0],0);
+      const borde=new THREE.Mesh(geo,T(0xf2b52a));borde.position.copy(esc.position);borde.rotation.copy(esc.rotation);borde.scale.set(1.14,1.12,0.8);borde.translateZ(-0.005);cuerpo.add(borde);
+      const ln=new THREE.Mesh(geo,tinta);ln.position.copy(borde.position);ln.rotation.copy(esc.rotation);ln.scale.set(1.22,1.19,1.5);ln.translateZ(-0.02);cuerpo.add(ln);
+      const oroM=T(0xffd35c);const pieza=(geo,x,y)=>{const m=new THREE.Mesh(geo,oroM);m.position.copy(esc.position);m.rotation.copy(esc.rotation);m.translateZ(0.035);m.translateX(x);m.translateY(y);cuerpo.add(m)};
+      pieza(new THREE.BoxGeometry(0.11,0.03,0.012),0,-0.01);[-0.045,0,0.045].forEach(x=>pieza(new THREE.ConeGeometry(0.016,0.05,4),x,0.03));
+    }
     g.scale.setScalar(1.0);g.userData.cuerpo=cuerpo;return g;
   }
-  const fichas=COLS.map(c=>{const m=monigote(c[1]);scene.add(m);return m});
+  const fichas=COLS.map((c,i)=>{const m=monigote(c[1],i);scene.add(m);return m});
   const anim=fichas.map(()=>null);
   function destino(i){const id=pos[i],h=w2(HEXI[id]);const mismos=pos.map((p,j)=>p===id?j:-1).filter(j=>j>=0);const n=mismos.indexOf(i);
     const dx=mismos.length>1?(n===0?-0.24:0.24):0;return new THREE.Vector3(h.x+dx,0,h.z)}
