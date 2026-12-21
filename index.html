@@ -362,7 +362,7 @@ footer a:hover{color:var(--oro2)}
       <div class="video" id="video-tuto"></div>
       <div class="regl">
         <div><b>El reglamento completo</b><span>2 páginas · PDF · las reglas de verdad, con ejemplos</span></div>
-        <a class="btn" href="Monigotes_Reglamento.pdf" download>Descargar</a>
+        <a class="btn" id="regl-dl" href="Monigotes_Reglamento.pdf" download>Descargar</a>
       </div>
     </div>
   </div>
@@ -841,5 +841,8 @@ if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{if(d){db=d
 }
 </script>
 <script src="js/three.min.js" defer></script>
+<script>
+(()=>{const a=document.getElementById("regl-dl");if(!a||!window.claude||!window.claude.use)return;let dl=null;window.claude.use("downloads").then(d=>{dl=d}).catch(()=>{});a.addEventListener("click",async e=>{if(!dl)return;e.preventDefault();try{const b=await(await fetch(a.getAttribute("href"))).blob();await dl.save({filename:"Monigotes_Reglamento.pdf",data:b})}catch(err){}})})();
+</script>
 </body>
 </html>
