@@ -3,7 +3,19 @@
 //   GMAIL_USER          la cuenta de Gmail que envía (y recibe los avisos)
 //   GMAIL_APP_PASSWORD  contraseña de aplicación de esa cuenta (no la contraseña normal)
 //   AVISOS_A            opcional: otro correo donde quieres recibir los avisos
+//   BLOB_STORE_ID (o BLOB_READ_WRITE_TOKEN)  las pone Vercel sola al conectar un almacén Blob privado
+//                          al proyecto: cada reserva se guarda ahí como reservas/<correo>.json
 const nodemailer = require('nodemailer');
+const { put } = require('@vercel/blob');
+
+// Guarda la reserva en Vercel Blob. Un archivo por correo: si alguien se apunta dos veces, no se duplica.
+async function guardarReserva(email, cuando) {
+  if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) return false;
+  const datos = { email, fecha: new Date().toISOString(), fecha_es: cuando, acepta_avisos: true };
+  await put(`reservas/${encodeURIComponent(email.toLowerCase())}.json`, JSON.stringify(datos, null, 2), {
+    access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
+  return true;
+}
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const okEmail = e => typeof e === 'string' && e.length < 200 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
@@ -24,18 +36,29 @@ module.exports = async (req, res) => {
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   if (b.botcheck) return res.status(200).json({ ok: true }); // bot: fingimos que ha ido bien
   const { GMAIL_USER, GMAIL_APP_PASSWORD, AVISOS_A } = process.env;
-  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) return res.status(500).json({ ok: false, error: 'sin-config' });
+  const cuando = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' });
+
+  // Las reservas se guardan primero, para no perder ningún correo aunque falle el envío.
+  let guardada = false;
+  if (b.tipo === 'reservas') {
+    if (!okEmail(b.email)) return res.status(400).json({ ok: false, error: 'email' });
+    if (b.acepta !== true) return res.status(400).json({ ok: false, error: 'consentimiento' });
+    try { guardada = await guardarReserva(b.email.trim(), cuando); }
+    catch (e) { console.error('No se pudo guardar la reserva', e); }
+  }
+
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
+    console.error('Faltan GMAIL_USER o GMAIL_APP_PASSWORD');
+    return guardada ? res.status(200).json({ ok: true }) : res.status(500).json({ ok: false, error: 'sin-config' });
+  }
   const sitio = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
   const t = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
   const de = `"Monigotes" <${GMAIL_USER}>`, para = AVISOS_A || GMAIL_USER;
-  const cuando = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' });
 
   try {
     if (b.tipo === 'reservas') {
-      if (!okEmail(b.email)) return res.status(400).json({ ok: false, error: 'email' });
-      if (b.acepta !== true) return res.status(400).json({ ok: false, error: 'consentimiento' });
       await t.sendMail({ from: de, to: para, replyTo: b.email, subject: `Nueva reserva: ${b.email}`,
-        text: `Nueva reserva en la web de Monigotes.\n\nCorreo: ${b.email}\nFecha: ${cuando}\nAcepta recibir avisos y novedades: sí` });
+        text: `Nueva reserva en la web de Monigotes.\n\nCorreo: ${b.email}\nFecha: ${cuando}\nAcepta recibir avisos y novedades: sí\nGuardada en la lista: ${guardada ? 'sí' : 'NO (revisa el almacén Blob en Vercel)'}` });
       await t.sendMail({ from: de, to: b.email, subject: 'Estás dentro. Nadie más lo sabe (aún).',
         text: `¡Hola!\n\nGracias por fiarte de Monigotes. Sabemos que fiarte no es lo tuyo, así que lo valoramos el doble.\n\nYa estás en la lista de espera: en cuanto tengamos unidades, serás de los primeros en enterarte. Palabra de monigote (y esta sí la cumplimos).\n\nMientras tanto, ve calentando: piensa bien a quién le vas a jurar lealtad eterna… y a quién se la vas a romper en el segundo turno.\n\nNos vemos en la mesa,\nEl equipo de Monigotes\n\nPD: Si no te has apuntado tú, ignora este correo. Alguien te ha querido liar, que es muy de Monigotes.`,
         html: plantilla(sitio, 'Estás dentro, traidor', [
@@ -54,6 +77,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true });
   } catch (e) {
     console.error(e);
+    if (guardada) return res.status(200).json({ ok: true }); // está guardada aunque el correo haya fallado
     return res.status(502).json({ ok: false, error: 'correo' });
   }
 };
