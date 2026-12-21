@@ -1,1 +1,1 @@
-{ "name": "monigotes-web", "private": true, "dependencies": { "nodemailer": "^6.9.16" } }
+{ "name": "monigotes-web", "private": true, "dependencies": { "@vercel/blob": "^3.0.1", "nodemailer": "^6.9.16" } }
