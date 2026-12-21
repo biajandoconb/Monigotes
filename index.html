@@ -103,7 +103,7 @@ nav .btn{min-height:42px;font-size:16px;padding:0 16px}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(28px,4vw,64px);align-items:center}
 .pic{max-width:520px;width:100%;justify-self:center;padding:10px}
-.portada{border-radius:16px;box-shadow:0 0 0 4px var(--oro),0 0 0 10px var(--papel),0 0 0 12px var(--oro),0 22px 30px -12px rgba(44,12,66,.35);transform:rotate(-2deg)}
+.portada{border-radius:4.5%;box-shadow:0 0 0 4px var(--oro),0 0 0 10px var(--papel),0 0 0 12px var(--oro),0 22px 30px -12px rgba(44,12,66,.35);transform:rotate(-2deg)}
 .lema{font:500 clamp(18px,1.9vw,22px)/1.4 "Fira Sans",sans-serif;margin:16px 0 22px;color:var(--ink2)}
 .lema b{color:var(--ink)}
 .compra{padding:22px}
@@ -209,6 +209,26 @@ dialog::backdrop{background:rgba(30,8,44,.78)}
 .pasos h3{font-size:24px;color:var(--oro2);margin:6px 0 4px}
 .pasos p{margin:0}
 .prov{font-size:14px;opacity:.85;margin-top:18px}
+.regl{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;padding:16px 18px;border-radius:16px;background:var(--papel);color:var(--ink);box-shadow:0 0 0 3px var(--oro)}
+.regl b{display:block;font:600 22px Oswald,sans-serif;text-transform:uppercase}
+.regl span{font-size:14px;color:var(--ink2)}
+.regl-t{font-size:clamp(26px,3vw,34px);color:var(--oro2);margin:clamp(40px,5vw,64px) 0 6px}
+.regl-i{color:#cfdcf5;margin:0 0 18px}
+.reglas{display:grid;gap:10px;max-width:880px}
+.reglas details{background:var(--papel);color:var(--ink);border-radius:14px;border:2px solid transparent}
+.reglas details[open]{border-color:var(--oro)}
+.reglas summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:12px 18px;font:600 20px Oswald,sans-serif;text-transform:uppercase}
+.reglas summary::-webkit-details-marker{display:none}
+.reglas summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;background:var(--oro);display:grid;place-items:center;font:700 20px/1 Oswald,sans-serif;transition:transform .15s}
+.reglas details[open] summary::after{transform:rotate(45deg)}
+.reglas details>p,.reglas table{margin:0 18px 12px}
+.reglas details>:last-child{margin-bottom:18px}
+.reglas p{font-size:15.5px;max-width:none}
+.reglas .ej{background:var(--oroc);border-left:4px solid var(--oro);border-radius:0 10px 10px 0;padding:10px 14px;font-style:italic}
+.reglas table{border-collapse:collapse;width:calc(100% - 36px);font-size:15px}
+.reglas th{background:var(--mor);color:var(--oro2);font:600 14px Oswald,sans-serif;text-transform:uppercase;text-align:left;padding:8px 10px}
+.reglas td{padding:7px 10px;border-bottom:1px solid var(--cre2)}
+.reglas td:not(:first-child),.reglas th:not(:first-child){text-align:center}
 @media(max-width:860px){.pasos{grid-template-columns:1fr}}
 /* test */
 .test{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
@@ -252,7 +272,7 @@ footer a:hover{color:var(--oro2)}
 </div></nav>
 
 <header id="inicio" class="band"><div class="in hero">
-  <div class="pic"><img class="portada" src="img/portada.webp" width="900" height="900" alt="Portada de la caja de Monigotes: varios monigotes con capas, espadas y bastones de caramelo sobre el tablero, con el lema «Negocia, traiciona y pelea por ganar el mayor número de fragmentos»."></div>
+  <div class="pic"><img class="portada" src="img/portada.webp" width="900" height="900" alt="Portada de la caja de Monigotes: un monigote amarillo con capa morada levanta un cristal, junto a uno rojo con pañuelo, uno morado con capucha y bastón y un caballero azul con escudo, sobre el tablero y bajo el lema «Negocia, traiciona y pelea por ganar el mayor número de fragmentos»."></div>
   <div class="txt">
     <h1>Monigotes</h1>
     <p class="lema">El juego de mesa en el que pactas con tus amigos, les juras lealtad eterna y, cuando el dado te da la razón, te quedas con todo. <b>Negocia, traiciona y pelea por los fragmentos.</b></p>
@@ -332,16 +352,105 @@ footer a:hover{color:var(--oro2)}
   <h2>Cómo se juega</h2>
   <div class="pasos">
     <ol>
-      <li><div><h3>Reparte y prepara la traición</h3><p>Cada jugador recibe su habilidad, que le rompe una regla a su favor, y sus misiones secretas. Coloca tus monigotes en el tablero.</p></div></li>
-      <li><div><h3>Muévete y cae donde duela</h3><p>Hielo, arenas movedizas, túneles, puente, teletransportes, cofres, caramelos, ganchos... Cada casilla cambia la partida, y casi todas sirven para fastidiar a alguien.</p></div></li>
-      <li><div><h3>Pelea por las reliquias</h3><p>Entrar en una reliquia es combate obligatorio. Se tiran dados y todos pueden jugar cartas de ±1 a ±4 a favor o en contra. Quien gana conquista la reliquia y roba 2 fragmentos.</p></div></li>
-      <li><div><h3>Negocia (y miente)</h3><p>Dos monigotes en una casilla de negociación pactan el reparto de las cartas. Quien gana el dado decide si el pacto se cumple. Suerte con eso.</p></div></li>
-      <li><div><h3>Acumula fragmentos</h3><p>Reliquias, negociaciones, misiones, cuatro piedras preciosas... Ojo con el fragmento maldito, que resta. Al final gana quien tenga más fragmentos.</p></div></li>
+      <li><div><h3>Prepara la aventura</h3><p>Tus dos monigotes empiezan separados, uno en cada casoplón. Recibes dos skills: una la enseñas y la otra la guardas boca abajo, como un as en la manga. Con la expansión, también una misión secreta.</p></div></li>
+      <li><div><h3>Roba, tira y muévete</h3><p>Roba una carta, tira el dado (sus caras son 1, 2, 2, 3, 3 y 4) y mueve a uno de tus monigotes. Hielo, arenas movedizas, túneles, teletransportes y un puente que nadie cruza solo.</p></div></li>
+      <li><div><h3>Pelea por las reliquias</h3><p>Si caes en una, tú atacas y todos los demás defienden. Tras los dados, cualquiera lanza cartas de ±1 a ±4 para ayudarte o hundirte. Con 0 o más ganas y robas dos fragmentos.</p></div></li>
+      <li><div><h3>Negocia (y miente)</h3><p>Puedes prometer casi cualquier cosa, pero nada obliga a cumplir. En la negociación, quien saca más en el dado decide si respeta el trato o se queda la carta que prefiera.</p></div></li>
+      <li><div><h3>Cuenta fragmentos</h3><p>La partida acaba cuando alguien conquista su segunda reliquia, se agotan los fragmentos o pasan 45 minutos. Gana quien sume más fragmentos. Ojo al que resta 1.</p></div></li>
     </ol>
     <div>
       <div class="video" id="video-tuto"></div>
-      <p class="prov">Resumen provisional: lo completaremos con el libro de instrucciones.</p>
+      <div class="regl">
+        <div><b>El reglamento completo</b><span>2 páginas · PDF · las reglas de verdad, con ejemplos</span></div>
+        <a class="btn" id="regl-dl" href="Monigotes_Reglamento.pdf" download>Descargar</a>
+      </div>
     </div>
+  </div>
+  <h3 class="regl-t">Las reglas, enteras</h3>
+  <p class="regl-i">Ábrelas por partes cuando os peleéis por una jugada. Spoiler: casi siempre tiene razón el que no te conviene.</p>
+  <div class="reglas">
+    <details>
+      <summary>¿De qué va?</summary>
+      <p>Hay cinco reliquias en juego y todo el mundo las quiere. En Monigotes controlas a dos aventureros que se lanzan a por ellas por un mundo lleno de sorpresas: un puente que nadie puede cruzar solo, túneles secretos, hielo que se rompe bajo tus pies y arenas que no te quieren soltar. Por el camino tendrás que negociar, pedir ayuda, hacer promesas a tus amigos... y, si te conviene, traicionarlos.</p>
+      <p>Tu tesoro son las cartas de fragmento. Cada una vale 1, 2, 3 o 4 fragmentos, aunque alguna traicionera te resta 1 (−1). Cuando acabe la aventura, quien sume más fragmentos gana. Y si hay empate, empate se queda.</p>
+    </details>
+    <details>
+      <summary>Preparando la aventura</summary>
+      <p>En la caja están el tablero, los monigotes, 6 dados y las cartas (54 normales, 24 de skill o habilidades especiales, las de fragmento y 16 de misión, que son una expansión para cuando queráis más lío). Ojo a los dados, que son especiales: sus caras son 1, 2, 2, 3, 3 y 4.</p>
+      <p>Extiende el tablero y baraja por separado las cartas normales y las de fragmento. Tus dos monigotes no empiezan juntos: pon uno en cada casoplón, las dos casas de salida.</p>
+      <p>Cada jugador recibe dos skills. Una la enseñas y funciona desde ya; la otra la guardas boca abajo, como un as en la manga, hasta que quieras usarla. Si jugáis con misiones, cada uno recibe además una misión secreta: la miras tú y nadie más la sabrá hasta que la cumplas y la enseñes.</p>
+      <p>Por último, todos robáis una carta normal y tiráis un dado. Quien saque más empieza (si hay empate, a repetir) y se sigue en el sentido de las agujas del reloj.</p>
+    </details>
+    <details>
+      <summary>¡Te toca!</summary>
+      <p>Empieza tu turno robando una carta normal. Luego tira un dado, elige a uno de tus monigotes y ponlo en marcha: tiene que avanzar al menos una casilla y como mucho lo que marque el dado. Puedes jugar tus cartas antes o después del paseo, pero no a mitad de camino. Y nada de arrepentirse: en ese turno no puedes volver a la casilla de la que acabas de salir.</p>
+      <p>Puedes pasar por encima de otros monigotes (su casilla también cuenta al mover), pero no quedarte donde haya uno. Solo se hace hueco en los casoplones, donde caben cuatro, y en las casillas de negociación, donde caben dos.</p>
+      <p>Cuando pares, mira dónde has caído. Si es una reliquia, o se activa una negociación o una vendetta, no hay escapatoria: hay que jugarla. En las demás casillas, tú decides si las usas al parar. El hielo y las arenas, en cambio, no preguntan: si te pillan, te pillan. Resuelve siempre la casilla antes de hacer nada más; después puedes seguir jugando cartas.</p>
+    </details>
+    <details>
+      <summary>Tus cartas, tus armas</summary>
+      <p>En la mano te caben como mucho 5 cartas normales. Con la mano llena no puedes robar más. Las cartas de fragmento se guardan en secreto, y ni ellas ni la de misión cuentan para esas 5. Las cartas gastadas van al montón de descartes, que cualquiera puede consultar. Si se acaban las normales, la aventura sigue sin robar.</p>
+      <p>Cada carta normal tiene un poder para las batallas y muchas esconden además un efecto, que viene escrito en ellas. El poder sirve para ayudar o para fastidiar: tú decides si suma o resta.</p>
+      <p>Los efectos de las cartas, como el Intercambio de monigotes, solo puedes usarlos en tu turno. La única excepción es el Nope. En las batallas, en cambio, cualquiera puede lanzar cartas, pero solo por su poder.</p>
+      <table>
+        <thead><tr><th scope="col">Carta</th><th scope="col">Cuántas hay</th><th scope="col">Poder</th></tr></thead>
+        <tbody>
+          <tr><td>Piedra preciosa</td><td>24</td><td>±1</td></tr>
+          <tr><td>Intercambio de monigotes</td><td>5</td><td>±2</td></tr>
+          <tr><td>Intercambio de fragmentos</td><td>5</td><td>±2</td></tr>
+          <tr><td>Todo sea por las tortuguitas</td><td>5</td><td>±2</td></tr>
+          <tr><td>Robar carta</td><td>5</td><td>±2</td></tr>
+          <tr><td>Nope</td><td>6</td><td>±3</td></tr>
+          <tr><td>VPO</td><td>2</td><td>±3</td></tr>
+          <tr><td>Pacto de caballeros</td><td>1</td><td>±4</td></tr>
+          <tr><td>Robar fragmento</td><td>1</td><td>±4</td></tr>
+        </tbody>
+      </table>
+      <p>¿Te sobran piedras preciosas? En tu turno, descarta cuatro y cámbialas por una carta de fragmento.</p>
+      <p><b>El Nope</b> es tu «¡de eso nada!». Suéltalo cuando quieras, aunque no sea tu turno, para anular una carta que alguien está jugando. Eso sí, a tu Nope te pueden contestar con otro Nope. No sirve para frenar un trato, un movimiento ni una casilla, y en las batallas no anula nada: solo suma o resta 3.</p>
+      <p><b>Tu skill secreta</b> duerme mientras esté escondida. Puedes revelarla cuando quieras, y desde entonces queda visible y activa toda la partida (lo que hace cada skill viene en su carta). También puedes sacarla justo cuando alguien intenta algo contra ti: si la skill lo impide, esa jugada no ocurre y el otro se queda sin la carta que haya usado. Y si una carta o una skill dice algo distinto de estas reglas, mandan ellas.</p>
+    </details>
+    <details>
+      <summary>Un paseo por el tablero</summary>
+      <p>No todo son peligros: en la pradera no pasa nada, así que respira. Las rocas no hay quien las atraviese, y el río solo se cruza por el puente. Las reliquias, la negociación y la vendetta tienen su propia historia un poco más adelante.</p>
+      <p><b>El hielo.</b> ¿Hay un monigote encima y alguien le pasa por arriba? Se cae y no podrá moverse en el siguiente turno de su dueño. Vale incluso si quien lo pisa es tu otro monigote (sí, puedes fastidiarte tú solo). La casilla sigue funcionando igual el resto de la partida.</p>
+      <p><b>Las arenas movedizas.</b> Salir de ellas cuesta 2 puntos del dado, tanto si empiezas allí tu turno como si solo ibas de paso. Con un 1 no hay manera de salir.</p>
+      <p class="ej">Ejemplo: estás atrapado en las arenas y sacas un 3. Gastas 2 en salir y aún te queda 1 para seguir.</p>
+      <p><b>El teletransporte.</b> Si quieres, saltas a la otra casilla de teletransporte sin gastar movimiento y sigues desde allí con lo que te quede del dado. Si no te apetece el viaje, pasas de largo.</p>
+      <p><b>La palanca y los túneles.</b> Quien tiene un monigote en la palanca es el portero de los túneles. Con su permiso, entras por uno y sales por el que quieras, sin gastar movimiento en el salto, y sigues tu camino. Si el portero es tu monigote, pasas sin preguntar. Si no hay nadie en la palanca, están cerrados.</p>
+      <p><b>El puente.</b> Une la casilla del puente con la de enfrente, y aquí manda una regla: nadie cruza solo. Tiene que haber un monigote esperando en cualquiera de las dos casillas para dar paso al que quiere cruzar, venga del lado que venga. Cruzar es un movimiento normal de una casilla a la otra: cuenta 1, sin coste extra. Si el que da el paso está justo al otro lado, puedes pasar por encima de él, pero no quedarte en su casilla.</p>
+      <p>Si los dos monigotes son tuyos, adelante. Si el otro es de un rival, toca pedirle permiso, y puede decirte que sí o que no, aunque antes te haya jurado otra cosa. Si hay un monigote en cada extremo y llega un tercero, le basta con que le deje uno de los dos.</p>
+      <p class="ej">Ejemplo: el monigote de Ana espera en un extremo del puente. Luis le suplica: «Déjame pasar y luego te dejo yo». Ana acepta, Luis cruza y se queda al otro lado. Llega el turno de Ana, que tampoco puede cruzar sola, y mira a Luis. ¿Cumplirá su palabra... o la dejará plantada?</p>
+      <p>Hay cuatro paradas más que puedes usar, si quieres, al terminar tu movimiento en ellas. En <b>el cofre</b> robas una carta normal. En <b>los caramelos</b> cambias una: la descartas y robas otra.</p>
+      <p><b>El gancho</b> es para valientes: tira un dado. Con un 1, adiós a todas tus cartas normales. Con un 2 o un 3, rescatas de los descartes una carta de ±1. Con un 4, la que quieras.</p>
+      <p><b>El mercader</b> te vende una carta de los descartes a cambio de cartas de tu mano: una por una de ±2, dos por una de ±3 y tres por una de ±4. Las de ±1 no las vende. Solo hace una venta por visita, para ti o para otro jugador. Lo que pagas va a los descartes; pero si compra otro, él paga y se lleva su carta, y tú te quedas con su pago. Si así pasas de 5 cartas, las que sobren se descartan.</p>
+    </details>
+    <details>
+      <summary>Las reliquias: ¡a pelear!</summary>
+      <p>Si tu monigote termina en una reliquia, se arma la batalla: tú atacas y todos los demás defienden. Antes de tirar los dados puedes usar el Pacto de caballeros, si lo tienes.</p>
+      <p>Tira tantos dados como rivales tengas, y que cada rival tire uno (con 4 jugadores, tú tiras 3 y ellos 1 cada uno). A la suma de tus dados réstale la de los suyos: así empieza el marcador. Y empiezan las cartas. Sin turnos: cualquiera lanza las que quiera, cuando quiera, para echarte un cable o para hundirte. Id contando en voz alta, carta a carta, para que todos sepan cómo va. Cuando nadie quiera jugar más, se acabó: con 0 o más, ganas.</p>
+      <p class="ej">Ejemplo: tras los dados vas en −1. Juegas una carta sumando 2 y te pones en +1. Luis, muy sonriente, te lanza una de −1. Quedas en 0... y aun así ganas.</p>
+      <p>Si ganas, robas dos cartas de fragmento. Si quieres, por ejemplo para pagar una ayuda, robas solo una y dejas que otro jugador robe la otra, sin enseñarla. Tu monigote se queda tumbado sobre la reliquia: para él se acabó la aventura y nadie más podrá disputarla, aunque sí pasarle por encima. Tú sigues jugando con el otro.</p>
+      <p>Si pierdes, tu monigote vuelve a la casilla desde donde empezó a moverse. Ganes o pierdas, ahí termina tu turno.</p>
+    </details>
+    <details>
+      <summary>Amigos, tratos y traiciones</summary>
+      <p>Aquí se habla mucho. Podéis hacer planes cuando queráis y prometer casi cualquier cosa: ayuda en una batalla, paso por un túnel, usar una carta a favor de alguien. Pero nada obliga a cumplir.</p>
+      <p>Lo que no se puede es regalar ni cambiar cartas como parte de un trato, ni las de la mano ni las de fragmento: solo pasan a otro jugador cuando una regla o una carta lo dice. Y fuera de tu turno solo puedes jugar cartas en las batallas, soltar un Nope o revelar tu skill o tu misión.</p>
+      <p><b>La negociación.</b> Hay tres casillas así, y cada una funciona una sola vez. Cuando se juntan en ella dos monigotes, hay premio: una carta normal y una carta de fragmento. Si son de jugadores distintos, pactan quién se lleva cada una, sin verlas. Después los dos tiran un dado (si empatan, repiten). El que saque más puede cumplir el trato o romperlo y elegir la que prefiera, pero solo una. Por último, se roban las cartas y se reparten. Si los dos monigotes son tuyos, todo para ti.</p>
+      <p class="ej">Ejemplo: pactáis que la carta de fragmento es para Ana. Luis saca el número más alto, «cambia de idea» y se la queda él. Ana recibe la carta normal... y empieza a planear su venganza.</p>
+      <p><b>La vendetta.</b> Hablando de venganzas: hay dos casillas, y en cuanto haya un monigote en cada una, salta (solo una vez por partida). Cada monigote que esté en ellas roba una carta normal. Sus dueños tiran un dado (si empatan, repiten) y el más alto señala a cualquier jugador que tenga cartas de fragmento, incluido el otro que participa. El señalado pierde una al azar, que vuelve sin mirarla a la pila de cartas de fragmento, y se baraja. Si nadie tiene, no se quita nada.</p>
+    </details>
+    <details>
+      <summary>El final de la aventura</summary>
+      <p>Todo termina en cuanto alguien conquista su segunda reliquia, cuando no quedan cartas de fragmento o al pasar 45 minutos (se acaba el turno que se esté jugando).</p>
+      <p>Si aún quedan cartas de fragmento en la pila, hay un último premio. Todos enseñáis las cartas normales de la mano y sumáis su poder, sin mirar el signo. Quien sume más roba una carta de fragmento; si hay empate en el primer puesto, no roba nadie. Y ahora sí: a contar fragmentos.</p>
+      <p class="ej">Ejemplo: con dos cartas de ±2 y una de ±1, tu mano vale 5.</p>
+    </details>
+    <details>
+      <summary>Expansión: misiones secretas</summary>
+      <p>¿Os va la intriga? Cada jugador tiene un objetivo que solo él conoce. En cuanto lo cumplas exactamente, enséñalo, aunque no sea tu turno. Te quedas la carta, que suma de 1 a 3 fragmentos al final. Eso sí, la misión no se puede dar ni cambiar.</p>
+    </details>
   </div>
 </div></section>
 
@@ -732,5 +841,8 @@ if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{if(d){db=d
 }
 </script>
 <script src="js/three.min.js" defer></script>
+<script>
+(()=>{const a=document.getElementById("regl-dl");if(!a||!window.claude||!window.claude.use)return;let dl=null;window.claude.use("downloads").then(d=>{dl=d}).catch(()=>{});a.addEventListener("click",async e=>{if(!dl)return;e.preventDefault();try{const b=await(await fetch(a.getAttribute("href"))).blob();await dl.save({filename:"Monigotes_Reglamento.pdf",data:b})}catch(err){}})})();
+</script>
 </body>
 </html>
