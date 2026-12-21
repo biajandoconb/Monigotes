@@ -52,7 +52,7 @@ module.exports = async (req, res) => {
     return guardada ? res.status(200).json({ ok: true }) : res.status(500).json({ ok: false, error: 'sin-config' });
   }
   const sitio = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
-  const t = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
+  const t = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER.trim(), pass: GMAIL_APP_PASSWORD.replace(/\s+/g, '') } });
   const de = `"Monigotes" <${GMAIL_USER}>`, para = AVISOS_A || GMAIL_USER;
 
   try {
