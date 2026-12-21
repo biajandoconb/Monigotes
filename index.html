@@ -245,8 +245,6 @@ footer a:hover{color:var(--oro2)}
     <a href="#tablero">Tablero</a>
     <a href="#cartas">Cartas</a>
     <a href="#como-se-juega">Cómo se juega</a>
-    <a href="#en-la-mesa">En la mesa</a>
-    <a href="#test">Test</a>
   </div>
   <a class="btn" href="#reservar">Reservar</a>
 </div></nav>
@@ -265,7 +263,7 @@ footer a:hover{color:var(--oro2)}
         <input id="r-hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <input id="r-email" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" required>
         <button class="btn" type="submit">Reservar el mío</button>
-        <label class="ok"><input id="r-ok" type="checkbox" required> Acepto que me escribáis para avisarme de la reserva y de novedades de Monigotes. Nada de spam, lo prometemos (y aquí sí cumplimos).</label>
+        <label class="ok"><input id="r-ok" type="checkbox" required> Acepto que me escribáis para avisarme de la reserva y de novedades de Monigotes, según la <a href="privacidad.html" target="_blank">política de privacidad</a>. Nada de spam, lo prometemos.</label>
         <p class="msg" id="r-msg" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -333,40 +331,6 @@ footer a:hover{color:var(--oro2)}
   </div>
 </div></section>
 
-<section id="en-la-mesa" class="band rojo"><div class="in">
-  <h2>Así acaban las partidas</h2>
-  <p class="intro">Amistades a prueba, pactos que duran un turno y gente gritando «¡pero si me lo prometiste!».</p>
-  <div id="muro-w" hidden>
-    <h2 style="font-size:clamp(28px,3.4vw,40px)">El muro de las traiciones</h2>
-    <p class="intro">Historias reales que nos habéis mandado. Ninguna amistad salió ilesa.</p>
-    <div class="muro" id="muro"></div>
-  </div>
-  <div class="cuenta marco">
-    <div>
-      <h3>Cuéntanos tu peor traición</h3>
-      <p>¿Has jugado al prototipo o te la han liado en cualquier otro juego? Las mejores historias saldrán en la web y en redes (con tu apodo, nunca con tu correo).</p>
-    </div>
-    <form id="f-traicion" novalidate>
-      <label class="sr" for="t-apodo">Tu apodo</label>
-      <input type="text" id="t-apodo" maxlength="40" placeholder="Tu apodo (opcional)" autocomplete="nickname">
-      <label class="sr" for="t-texto">Tu historia</label>
-      <textarea id="t-texto" maxlength="500" placeholder="Me juró que íbamos a medias con la reliquia y…"></textarea>
-      <label class="ok"><input type="checkbox" id="t-ok"> Podéis publicar mi historia en la web y en las redes de Monigotes.</label>
-      <button class="btn" type="submit">Enviar mi traición</button>
-      <p class="msg" id="t-msg" aria-live="polite"></p>
-    </form>
-  </div>
-</div></section>
-
-<section id="test" class="band"><div class="in test">
-  <div>
-    <h2>¿Qué clase de traidor eres?</h2>
-    <p>Tres preguntas, cero mentiras (por una vez). Te decimos qué habilidad te pega.</p>
-    <div id="preguntas"></div>
-  </div>
-  <div class="res" id="res" aria-live="polite"></div>
-</div></section>
-
 <section class="band cierre"><div class="in">
   <h2>Tus amigos todavía confían en ti. Aprovecha.</h2>
   <a class="btn" href="#reservar">Reservar Monigotes</a>
@@ -375,6 +339,7 @@ footer a:hover{color:var(--oro2)}
 <footer><div class="in">
   <a class="logo" href="#inicio">Monigotes</a>
   <a href="#por-que">El juego</a><a href="#tablero">Tablero</a><a href="#cartas">Cartas</a><a href="#como-se-juega">Cómo se juega</a><a href="#reservar">Reservar</a>
+  <a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a>
   <span>© 2026 Monigotes</span>
 </div></footer>
 
@@ -625,28 +590,6 @@ $('#ant').onclick=()=>desplazar(-1);$('#sig').onclick=()=>desplazar(1);
 $('#carril').addEventListener('keydown',e=>{if(e.key==='ArrowRight')desplazar(1);if(e.key==='ArrowLeft')desplazar(-1)});
 cartas();
 
-/* ---------- test ---------- */
-const PREG=[
- ['Tu amigo te propone un pacto. Tú…',[['Acepto y ya veré si lo cumplo','f'],['Le robo una carta mientras habla','l'],['Me acuerdo de lo que me hizo en 2019','e']]],
- ['Alguien va ganando de calle. Tú…',[['Le ofrezco una alianza para hundir al resto','f'],['Le saco el fragmento sin que se entere','l'],['Sufro. Mucho. Pero me consuela algo','e']]],
- ['Al final de la partida, tus amigos dicen de ti…',[['«Con este no se puede negociar»','f'],['«¿Dónde está mi carta?»','l'],['«Qué rencoroso eres»','e']]]];
-const PERF={f:['14_el_fullas','El Fullas','Negocias como nadie y siempre tienes la última palabra, aunque pierdas el dado.'],
- l:['18_ladronzuelo','Ladronzuelo','Manos rápidas y conciencia tranquila. Dos ±1 y ya estás robando.'],
- e:['13_envidioso','Envidioso','Cada victoria ajena te duele, pero sabes sacarle partido.'],
- p:['07_profanador','Profanador','Un poco de todo y ningún respeto por los pactos. Peligro máximo.']};
-const resp=[null,null,null];
-function test(){
-  $('#preguntas').innerHTML=PREG.map((p,i)=>`<fieldset class="preg"><legend>${esc(p[0])}</legend><div class="ops">${p[1].map(o=>`<button type="button" data-q="${i}" data-v="${o[1]}" aria-pressed="${resp[i]===o[1]}">${esc(o[0])}</button>`).join('')}</div></fieldset>`).join('');
-  const n=resp.filter(Boolean).length;let k='p';
-  if(n===3){const c={};resp.forEach(v=>c[v]=(c[v]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1]);k=top[0][1]>=2?top[0][0]:'p'}
-  const r=n===3?PERF[k]:null,faltan=3-n;
-  $('#res').innerHTML=r?`<img src="img/hab_${r[0]}.webp" width="440" height="652" alt="Carta ${esc(r[1])}"><div><p>Eres…</p><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p><button type="button" class="btn" id="copiar">Copiar para mis stories</button><p class="msg" id="cp-msg" role="status"></p></div>`
-   :`<img src="img/dorso.webp" width="420" height="594" alt="Dorso de carta de Monigotes"><div><h3>¿Quién eres?</h3><p>${faltan===3?'Responde las tres preguntas':faltan===1?'Te falta una pregunta':'Te faltan '+faltan+' preguntas'} y le damos la vuelta a tu carta.</p></div>`;
-  if(r)$('#copiar').onclick=async()=>{try{await navigator.clipboard.writeText(`En Monigotes soy ${r[1]}: ${r[2]} ¿Y tú qué traidor eres?`);$('#cp-msg').textContent='Copiado. Ahora etiqueta a tus futuras víctimas.'}catch(e){$('#cp-msg').textContent='No se ha podido copiar desde aquí.'}};
-}
-$('#preguntas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;resp[+b.dataset.q]=b.dataset.v;test()});
-test();
-
 /* ---------- navegación: sección activa y barra de reserva en móvil ---------- */
 const enlaces=[...document.querySelectorAll('#menu a')];
 const secObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)enlaces.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))})},{rootMargin:'-45% 0px -50% 0px'});
@@ -679,31 +622,12 @@ f.addEventListener('submit',async e=>{
     msg.textContent=API?'¡Dentro! Te acabamos de escribir a '+email+'. Míralo (y el spam, que ahí también hay traidores).':'¡Reservado! Te escribiremos a '+email+' en cuanto haya unidades.';msg.classList.add('bien');f.reset();
   }catch(err){msg.textContent=err==='preview'?'En esta vista previa las reservas aún no se guardan. En la web publicada irán a la lista de espera.':'No se ha podido guardar la reserva. Inténtalo de nuevo en un momento.';msg.classList.add('mal')}
 });
-/* ---------- en la mesa ---------- */
-const ft=$('#f-traicion'),tmsg=$('#t-msg');
-ft.addEventListener('submit',async e=>{
-  e.preventDefault();tmsg.className='msg';
-  const texto=$('#t-texto').value.trim(),apodo=$('#t-apodo').value.trim().slice(0,40);
-  if(texto.length<15){tmsg.textContent='Cuéntanos un poco más, que esto se pone interesante.';tmsg.classList.add('mal');return}
-  if(!$('#t-ok').checked){tmsg.textContent='Marca la casilla para que podamos publicarla.';tmsg.classList.add('mal');return}
-  try{await guardar('traiciones',{apodo,texto:texto.slice(0,500),fecha:new Date().toISOString().slice(0,16).replace('T',' '),publicar:true});
-    tmsg.textContent='¡Recibida! Si es de las buenas, la verás publicada.';tmsg.classList.add('bien');ft.reset()}
-  catch(err){tmsg.textContent=err==='preview'?'En esta vista previa las historias aún no se guardan. En la web publicada nos llegarán a nosotros.':'No se ha podido enviar. Inténtalo de nuevo en un momento.';tmsg.classList.add('mal')}
-});
 /* ---------- ficha rápida, vídeo y muro ---------- */
 // Rellena cuando lo tengas: p. ej. jugadores:'3–6', edad:'+12', duracion:'45 min'
 const FICHA={jugadores:'3–4',edad:'6+',duracion:'45 min'};
 const rap=$('#rapida');
 [['jugadores','jugadores'],['edad','años'],['duracion','por partida']].forEach(([k,t])=>{if(FICHA[k]){const li=document.createElement('li');const b=document.createElement('b');b.textContent=FICHA[k];li.append(b,' '+t);rap.append(li)}});
 {const li=document.createElement('li');li.className='lema2';li.textContent='Se aprende en una partida. Se pierden amigos en todas.';rap.append(li)}
-// Historias aprobadas para el muro de la web oficial: {apodo:'Laura',texto:'…'}
-const MURO=[];
-function pintarMuro(lista){const m=$('#muro');m.textContent='';
-  lista.forEach(v=>{if(!v||!v.texto)return;const f=document.createElement('figure');f.className='traicion';const bq=document.createElement('blockquote');bq.textContent=v.texto;const fc=document.createElement('figcaption');fc.textContent=v.apodo||'Anónimo';f.append(bq,fc);m.append(f)});
-  $('#muro-w').hidden=!m.children.length}
-if(MURO.length)pintarMuro(MURO);
-async function cargarMuro(){if(!db||MURO.length)return;try{const q=await db.collection('muro').limit(12).get();pintarMuro(q.docs.map(d=>d.data()))}catch(e){}}
-if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{if(d){db=d;cargarMuro()}}).catch(()=>{})}
 }
 </script>
 <script src="js/three.min.js" defer></script>
