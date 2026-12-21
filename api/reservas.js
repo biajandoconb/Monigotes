@@ -1,12 +1,12 @@
 // Vercel Function: descarga la lista de reservas en CSV (para abrir en Excel o Google Sheets).
 // Uso: https://<tu-dominio>/api/reservas?clave=<LISTA_CLAVE>
-// Variables de entorno: LISTA_CLAVE (una contraseña larga que solo sepas tú) y BLOB_READ_WRITE_TOKEN.
+// Variables de entorno: LISTA_CLAVE (una contraseña larga que solo sepas tú) y el almacén Blob conectado (BLOB_STORE_ID o BLOB_READ_WRITE_TOKEN).
 const { list } = require('@vercel/blob');
 
 module.exports = async (req, res) => {
   const clave = process.env.LISTA_CLAVE;
   if (!clave || req.query.clave !== clave) return res.status(404).send('No encontrado');
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(500).send('Falta conectar el almacén Blob');
+  if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) return res.status(500).send('Falta conectar el almacén Blob');
 
   const filas = [];
   let cursor;

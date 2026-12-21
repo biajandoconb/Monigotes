@@ -3,14 +3,14 @@
 //   GMAIL_USER          la cuenta de Gmail que envía (y recibe los avisos)
 //   GMAIL_APP_PASSWORD  contraseña de aplicación de esa cuenta (no la contraseña normal)
 //   AVISOS_A            opcional: otro correo donde quieres recibir los avisos
-//   BLOB_READ_WRITE_TOKEN  la pone Vercel sola al conectar un almacén Blob (privado) al proyecto:
-//                          cada reserva se guarda ahí como reservas/<correo>.json
+//   BLOB_STORE_ID (o BLOB_READ_WRITE_TOKEN)  las pone Vercel sola al conectar un almacén Blob privado
+//                          al proyecto: cada reserva se guarda ahí como reservas/<correo>.json
 const nodemailer = require('nodemailer');
 const { put } = require('@vercel/blob');
 
 // Guarda la reserva en Vercel Blob. Un archivo por correo: si alguien se apunta dos veces, no se duplica.
 async function guardarReserva(email, cuando) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return false;
+  if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) return false;
   const datos = { email, fecha: new Date().toISOString(), fecha_es: cuando, acepta_avisos: true };
   await put(`reservas/${encodeURIComponent(email.toLowerCase())}.json`, JSON.stringify(datos, null, 2), {
     access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
