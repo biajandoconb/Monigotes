@@ -101,8 +101,8 @@ nav .btn{min-height:42px;font-size:16px;padding:0 16px}
 @media(max-width:860px){.menu{display:none}}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(28px,4vw,64px);align-items:center}
-.pic{max-width:600px;width:100%;justify-self:center;padding:10px}
-.portada{border-radius:2.2%/3%;box-shadow:0 0 0 3px var(--ink),0 24px 34px -14px rgba(44,12,66,.45);transform:rotate(-1.5deg)}
+.pic{max-width:680px;width:100%;justify-self:center}
+.cajaimg{display:block;width:114%;max-width:none;height:auto;margin:0 -7%}
 .lema{font:500 clamp(18px,1.9vw,22px)/1.4 "Fira Sans",sans-serif;margin:16px 0 22px;color:var(--ink2)}
 .lema b{color:var(--ink)}
 .compra{padding:22px}
@@ -121,7 +121,7 @@ form.reserva input[type=email]{font:16px "Fira Sans",sans-serif;min-height:48px;
 .caja li{display:flex;flex-direction:column;line-height:1.2;font-size:14px;color:var(--ink2)}
 .caja b{font:600 24px Oswald,sans-serif;color:var(--ink)}
 .sr{position:absolute;left:-9999px}
-@media(max-width:860px){.hero{grid-template-columns:1fr;gap:16px}.hero .pic{order:4;max-width:min(560px,94%);margin:14px auto 0}.hero .txt{display:contents}.hero h1{order:1}.lema{order:2;margin:0}.rapida{order:2;margin:0}.compra{order:3}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:16px}.hero .pic{order:4;max-width:min(560px,100%);margin:14px auto 0}.cajaimg{width:100%;margin:0}.hero .txt{display:contents}.hero h1{order:1}.lema{order:2;margin:0}.rapida{order:2;margin:0}.compra{order:3}}
 @media(max-width:520px){form.reserva{grid-template-columns:1fr}.compra{padding:18px}}
 .barra{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--cre);transform:translateY(110%);transition:transform .25s}
 .barra.ver{transform:none}
@@ -250,7 +250,7 @@ footer .ig{color:var(--oro2);font-weight:600}
 </div></nav>
 
 <header id="inicio" class="band"><div class="in hero">
-  <div class="pic"><img class="portada" src="img/portada.webp?v=20261222" width="1200" height="862" alt="Portada de la caja de Monigotes: un monigote amarillo con capa morada levanta un cristal, junto a uno rojo con pañuelo, uno morado con capucha y bastón y un caballero azul con escudo, sobre el tablero y bajo el lema «Negocia, traiciona y pelea por ganar el mayor número de fragmentos»."></div>
+  <div class="pic"><img class="cajaimg" src="img/caja_montada.webp?v=20261222" width="1400" height="1012" alt="Caja de Monigotes montada, vista en 3D: en la tapa, cuatro monigotes sobre el tablero bajo el lema «Negocia, traiciona y pelea por ganar el mayor número de fragmentos»; en los laterales, el logo y los iconos de 3–4 jugadores, 14+ años y 45 minutos."></div>
   <div class="txt">
     <h1>Monigotes</h1>
     <p class="lema">El juego de mesa en el que pactas con tus amigos, les juras lealtad eterna y, cuando el dado te da la razón, te quedas con todo. <b>Negocia, traiciona y pelea por los fragmentos.</b></p>
