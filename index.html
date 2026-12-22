@@ -12,7 +12,7 @@
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Monigotes · el juego de mesa para traicionar a tus amigos">
 <meta property="og:description" content="Monigotes, el juego de mesa en el que pactas con tus amigos, les juras lealtad eterna y, cuando el dado te da la razón, te quedas con todo. Negocia, traiciona y pelea por los fragmentos.">
-<meta property="og:image" content="https://www.juegamonigotes.es/img/portada.jpg">
+<meta property="og:image" content="https://www.juegamonigotes.es/img/portada.jpg?v=20261222">
 <meta property="og:url" content="https://www.juegamonigotes.es/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fuentes/oswald-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -250,7 +250,7 @@ footer .ig{color:var(--oro2);font-weight:600}
 </div></nav>
 
 <header id="inicio" class="band"><div class="in hero">
-  <div class="pic"><img class="portada" src="img/portada.webp" width="1200" height="862" alt="Portada de la caja de Monigotes: un monigote amarillo con capa morada levanta un cristal, junto a uno rojo con pañuelo, uno morado con capucha y bastón y un caballero azul con escudo, sobre el tablero y bajo el lema «Negocia, traiciona y pelea por ganar el mayor número de fragmentos»."></div>
+  <div class="pic"><img class="portada" src="img/portada.webp?v=20261222" width="1200" height="862" alt="Portada de la caja de Monigotes: un monigote amarillo con capa morada levanta un cristal, junto a uno rojo con pañuelo, uno morado con capucha y bastón y un caballero azul con escudo, sobre el tablero y bajo el lema «Negocia, traiciona y pelea por ganar el mayor número de fragmentos»."></div>
   <div class="txt">
     <h1>Monigotes</h1>
     <p class="lema">El juego de mesa en el que pactas con tus amigos, les juras lealtad eterna y, cuando el dado te da la razón, te quedas con todo. <b>Negocia, traiciona y pelea por los fragmentos.</b></p>
@@ -286,7 +286,7 @@ footer .ig{color:var(--oro2);font-weight:600}
   <div class="tab3d">
     <div>
       <div class="lienzo" id="lienzo" role="application" aria-label="Tablero de Monigotes en 3D: elige un monigote y toca una casilla para moverlo">
-        <img class="plano" id="plano" src="img/tablero.webp" width="1782" height="1260" alt="Tablero de Monigotes visto desde arriba" hidden>
+        <img class="plano" id="plano" src="img/tablero.webp?v=20261222" width="1782" height="1260" alt="Tablero de Monigotes visto desde arriba" hidden>
         <div class="jug" id="jug" aria-label="Elige monigote"></div>
         <div class="ayuda" id="aviso">Cargando 3D…</div>
         <div class="vistas" role="toolbar" aria-label="Vista del tablero">
@@ -405,7 +405,7 @@ function iniciar3D(){
   const sol=new THREE.DirectionalLight(0xffffff,0.85);sol.position.set(-5,11,6);sol.castShadow=true;
   sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-8.5,right:8.5,top:8.5,bottom:-8.5,near:1,far:30});sol.shadow.bias=-0.0008;scene.add(sol);
   // tablero: losa con canto morado y la imagen encima
-  const S=10,tex=new THREE.TextureLoader().load('img/tablero.webp',()=>{pedir();$('#aviso').textContent='Arrastra para girar · toca una casilla'});
+  const S=10,tex=new THREE.TextureLoader().load('img/tablero.webp?v=20261222',()=>{pedir();$('#aviso').textContent='Arrastra para girar · toca una casilla'});
   if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const canto=new THREE.MeshStandardMaterial({color:new THREE.Color(0x3a1450).convertSRGBToLinear(),roughness:.8});
   // la imagen del tablero es apaisada (1782x1260): la cuadrícula de casillas sigue en las mismas coordenadas
@@ -574,14 +574,14 @@ tabs.innerHTML=Object.entries(MAZOS).map(([k,m])=>`<button type="button" role="t
 function cartas(){
   const m=MAZOS[mazo];$('#intro').textContent=m.intro;$('#cartas').style.setProperty('--c',m.c);
   tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===mazo));
-  $('#carril').innerHTML=m.it.map((c,i)=>`<button type="button" class="carta" data-i="${i}"><img src="img/${c.img}.webp" loading="lazy" width="440" height="650" alt="Carta ${esc(c.nom)}"><h3>${esc(c.nom)}${c.x?`<span class="x">${esc(c.x)}</span>`:''}</h3><p>${esc(c.put)}</p></button>`).join('');
+  $('#carril').innerHTML=m.it.map((c,i)=>`<button type="button" class="carta" data-i="${i}"><img src="img/${c.img}.webp?v=20261222" loading="lazy" width="440" height="650" alt="Carta ${esc(c.nom)}"><h3>${esc(c.nom)}${c.x?`<span class="x">${esc(c.x)}</span>`:''}</h3><p>${esc(c.put)}</p></button>`).join('');
   $('#carril').scrollLeft=0;
 }
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){mazo=b.dataset.k;cartas()}});
 const dlg=$('#dlg');
 function verCarta(i){const m=MAZOS[mazo],n=m.it.length;vista=(i+n)%n;const c=m.it[vista];
   dlg.style.setProperty('--c',m.c);$('#d-mazo').textContent=m.t;
-  $('#d-img').src='img/'+c.img+'.webp';$('#d-img').alt='Carta '+c.nom;$('#d-nom').textContent=c.nom;$('#d-reg').textContent=c.reg;
+  $('#d-img').src='img/'+c.img+'.webp?v=20261222';$('#d-img').alt='Carta '+c.nom;$('#d-nom').textContent=c.nom;$('#d-reg').textContent=c.reg;
   $('#d-put').innerHTML='<b>Cómo putear:</b> '+esc(c.put)}
 $('#carril').addEventListener('click',e=>{const b=e.target.closest('.carta');if(!b)return;verCarta(+b.dataset.i);
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')});
