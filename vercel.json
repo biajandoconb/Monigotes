@@ -2,11 +2,20 @@
   "cleanUrls": true,
   "headers": [
     {
-      "source": "/(img|fuentes|js)/(.*)",
+      "source": "/(fuentes|js)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600, must-revalidate"
         }
       ]
     }
