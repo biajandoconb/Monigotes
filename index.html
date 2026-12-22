@@ -625,7 +625,7 @@ f.addEventListener('submit',async e=>{
 });
 /* ---------- ficha rápida, vídeo y muro ---------- */
 // Rellena cuando lo tengas: p. ej. jugadores:'3–6', edad:'+12', duracion:'45 min'
-const FICHA={jugadores:'3–4',edad:'6+',duracion:'45 min'};
+const FICHA={jugadores:'3–4',edad:'9+',duracion:'45 min'};
 const rap=$('#rapida');
 [['jugadores','jugadores'],['edad','años'],['duracion','por partida']].forEach(([k,t])=>{if(FICHA[k]){const li=document.createElement('li');const b=document.createElement('b');b.textContent=FICHA[k];li.append(b,' '+t);rap.append(li)}});
 {const li=document.createElement('li');li.className='lema2';li.textContent='Se aprende en una partida. Se pierden amigos en todas.';rap.append(li)}
