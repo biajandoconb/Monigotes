@@ -24,7 +24,7 @@ function plantilla(sitio, titulo, parrafos) {
   return `<!DOCTYPE html><html lang="es"><body style="margin:0;background:#fbf4e8;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#2c0c42">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fffaf1;border:3px solid #f6b028;border-radius:18px">
-<tr><td style="padding:28px 28px 8px" align="center"><img src="${sitio}/img/portada_correo.jpg" width="260" alt="Monigotes" style="display:block;width:260px;max-width:100%;border-radius:12px"></td></tr>
+<tr><td style="padding:28px 28px 8px" align="center"><img src="${sitio}/img/portada_correo.jpg" width="340" alt="Monigotes" style="display:block;width:340px;max-width:100%;border-radius:12px"></td></tr>
 <tr><td style="padding:12px 28px 4px"><h1 style="margin:0;font-size:28px;line-height:1.15;text-transform:uppercase;color:#2c0c42">${titulo}</h1></td></tr>
 <tr><td style="padding:8px 28px 24px;font-size:16px;line-height:1.55">${parrafos.map(p => `<p style="margin:0 0 14px">${p}</p>`).join('')}</td></tr>
 <tr><td style="padding:14px 28px;background:#2c0c42;border-radius:0 0 14px 14px;color:#ffd35c;font-size:13px" align="center">Monigotes · Negocia, traiciona y pelea por los fragmentos</td></tr>

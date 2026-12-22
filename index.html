@@ -101,8 +101,8 @@ nav .btn{min-height:42px;font-size:16px;padding:0 16px}
 @media(max-width:860px){.menu{display:none}}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(28px,4vw,64px);align-items:center}
-.pic{max-width:520px;width:100%;justify-self:center;padding:10px}
-.portada{border-radius:4.5%;box-shadow:0 0 0 4px var(--oro),0 0 0 10px var(--papel),0 0 0 12px var(--oro),0 22px 30px -12px rgba(44,12,66,.35);transform:rotate(-2deg)}
+.pic{max-width:600px;width:100%;justify-self:center;padding:10px}
+.portada{border-radius:2.2%/3%;box-shadow:0 0 0 3px var(--ink),0 24px 34px -14px rgba(44,12,66,.45);transform:rotate(-1.5deg)}
 .lema{font:500 clamp(18px,1.9vw,22px)/1.4 "Fira Sans",sans-serif;margin:16px 0 22px;color:var(--ink2)}
 .lema b{color:var(--ink)}
 .compra{padding:22px}
@@ -121,7 +121,7 @@ form.reserva input[type=email]{font:16px "Fira Sans",sans-serif;min-height:48px;
 .caja li{display:flex;flex-direction:column;line-height:1.2;font-size:14px;color:var(--ink2)}
 .caja b{font:600 24px Oswald,sans-serif;color:var(--ink)}
 .sr{position:absolute;left:-9999px}
-@media(max-width:860px){.hero{grid-template-columns:1fr;gap:16px}.hero .pic{order:4;max-width:min(400px,86%);margin:14px auto 0}.hero .txt{display:contents}.hero h1{order:1}.lema{order:2;margin:0}.rapida{order:2;margin:0}.compra{order:3}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:16px}.hero .pic{order:4;max-width:min(560px,94%);margin:14px auto 0}.hero .txt{display:contents}.hero h1{order:1}.lema{order:2;margin:0}.rapida{order:2;margin:0}.compra{order:3}}
 @media(max-width:520px){form.reserva{grid-template-columns:1fr}.compra{padding:18px}}
 .barra{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--cre);transform:translateY(110%);transition:transform .25s}
 .barra.ver{transform:none}
@@ -250,7 +250,7 @@ footer .ig{color:var(--oro2);font-weight:600}
 </div></nav>
 
 <header id="inicio" class="band"><div class="in hero">
-  <div class="pic"><img class="portada" src="img/portada.webp" width="900" height="900" alt="Portada de la caja de Monigotes: un monigote amarillo con capa morada levanta un cristal, junto a uno rojo con pañuelo, uno morado con capucha y bastón y un caballero azul con escudo, sobre el tablero y bajo el lema «Negocia, traiciona y pelea por ganar el mayor número de fragmentos»."></div>
+  <div class="pic"><img class="portada" src="img/portada.webp" width="1200" height="862" alt="Portada de la caja de Monigotes: un monigote amarillo con capa morada levanta un cristal, junto a uno rojo con pañuelo, uno morado con capucha y bastón y un caballero azul con escudo, sobre el tablero y bajo el lema «Negocia, traiciona y pelea por ganar el mayor número de fragmentos»."></div>
   <div class="txt">
     <h1>Monigotes</h1>
     <p class="lema">El juego de mesa en el que pactas con tus amigos, les juras lealtad eterna y, cuando el dado te da la razón, te quedas con todo. <b>Negocia, traiciona y pelea por los fragmentos.</b></p>
@@ -263,7 +263,7 @@ footer .ig{color:var(--oro2);font-weight:600}
         <input id="r-hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <input id="r-email" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" required>
         <button class="btn" type="submit">Reservar el mío</button>
-        <label class="ok"><input id="r-ok" type="checkbox" required> Acepto que me escribáis para avisarme de la reserva y de novedades de Monigotes, según la <a href="privacidad.html" target="_blank">política de privacidad</a>. Nada de spam, lo prometemos.</label>
+        <label class="ok"><input id="r-ok" type="checkbox" required> <span>Acepto que me escribáis para avisarme de la reserva y de novedades de Monigotes, según la <a href="privacidad.html" target="_blank">política de privacidad</a>. Nada de spam, lo prometemos.</span></label>
         <p class="msg" id="r-msg" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -286,7 +286,7 @@ footer .ig{color:var(--oro2);font-weight:600}
   <div class="tab3d">
     <div>
       <div class="lienzo" id="lienzo" role="application" aria-label="Tablero de Monigotes en 3D: elige un monigote y toca una casilla para moverlo">
-        <img class="plano" id="plano" src="img/tablero.webp" width="1254" height="1254" alt="Tablero de Monigotes visto desde arriba" hidden>
+        <img class="plano" id="plano" src="img/tablero.webp" width="1782" height="1260" alt="Tablero de Monigotes visto desde arriba" hidden>
         <div class="jug" id="jug" aria-label="Elige monigote"></div>
         <div class="ayuda" id="aviso">Cargando 3D…</div>
         <div class="vistas" role="toolbar" aria-label="Vista del tablero">
@@ -403,13 +403,15 @@ function iniciar3D(){
   const cam=new THREE.PerspectiveCamera(32,1,0.1,100);
   scene.add(new THREE.HemisphereLight(0xfff6e0,0x1b3b33,0.75));
   const sol=new THREE.DirectionalLight(0xffffff,0.85);sol.position.set(-5,11,6);sol.castShadow=true;
-  sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});sol.shadow.bias=-0.0008;scene.add(sol);
+  sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-8.5,right:8.5,top:8.5,bottom:-8.5,near:1,far:30});sol.shadow.bias=-0.0008;scene.add(sol);
   // tablero: losa con canto morado y la imagen encima
   const S=10,tex=new THREE.TextureLoader().load('img/tablero.webp',()=>{pedir();$('#aviso').textContent='Arrastra para girar · toca una casilla'});
   if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const canto=new THREE.MeshStandardMaterial({color:new THREE.Color(0x3a1450).convertSRGBToLinear(),roughness:.8});
-  const losa=new THREE.Mesh(new THREE.BoxGeometry(S,0.28,S),[canto,canto,new THREE.MeshStandardMaterial({map:tex,roughness:.9}),canto,canto,canto]);
-  losa.position.y=-0.14;losa.receiveShadow=true;scene.add(losa);
+  // la imagen del tablero es apaisada (1782x1260): la cuadrícula de casillas sigue en las mismas coordenadas
+  const TX=1782/0.9888/1254*S,TZ=1260/0.9888/1254*S,CX=(-270.3/0.9888/1254)*S+TX/2-S/2,CZ=(-5.05/0.9888/1254)*S+TZ/2-S/2;
+  const losa=new THREE.Mesh(new THREE.BoxGeometry(TX,0.28,TZ),[canto,canto,new THREE.MeshStandardMaterial({map:tex,roughness:.9}),canto,canto,canto]);
+  losa.position.set(CX,-0.14,CZ);losa.receiveShadow=true;scene.add(losa);
   const w2=p=>({x:(p.x/100-0.5)*S,z:(p.y/100-0.5)*S});
   // marcadores de casilla
   const hexG=new THREE.CircleGeometry(0.62,6);
@@ -453,7 +455,8 @@ function iniciar3D(){
   // cámara orbital
   let yaw=-0.22,pitch=0.9,tYaw=yaw,tPitch=pitch;
   function encuadre(){const w=cont.clientWidth,h=cont.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();pedir()}
-  function situar(){const asp=cam.aspect;const r=(asp<1?21/asp:asp>1.05?20.3:21)*(0.88+0.12*Math.cos(pitch));
+  function situar(){const asp=cam.aspect;const anch=Math.abs(Math.cos(yaw))*TX+Math.abs(Math.sin(yaw))*TZ,fondo=Math.abs(Math.sin(yaw))*TX+Math.abs(Math.cos(yaw))*TZ;
+    const r=Math.max(anch/S*(asp<1?21/asp:asp>1.05?17.5:21)/1.25,fondo/S*22)*(0.88+0.12*Math.cos(pitch));
     cam.position.set(r*Math.sin(pitch)*Math.sin(yaw),r*Math.cos(pitch)+0.01,r*Math.sin(pitch)*Math.cos(yaw));cam.lookAt(0,0,pitch<0.2?0:0.35)}
   const vis=()=>{$('#v3d').setAttribute('aria-pressed',tPitch>0.2);$('#vtop').setAttribute('aria-pressed',tPitch<=0.2)};
   $('#v3d').onclick=()=>{tPitch=0.9;tYaw=Math.round(tYaw/(Math.PI/2))*(Math.PI/2)-0.22;vis();pedir()};
